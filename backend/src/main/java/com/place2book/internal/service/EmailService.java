@@ -5,8 +5,10 @@ import java.time.LocalDateTime;
 import com.place2book.internal.client.Place2BookClient;
 import com.place2book.internal.common.exceptions.NotFoundException;
 import com.place2book.internal.model.Case;
+import com.place2book.internal.model.CaseLog;
 import com.place2book.internal.model.Mail;
 import com.place2book.internal.model.Mail.status;
+import com.place2book.internal.repository.EmailRepository;
 import com.place2book.internal.model.Organizer;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -22,10 +24,12 @@ public class EmailService {
     
     private final JavaMailSender mailSender;
     private final Place2BookClient p2bclient;
+    private final EmailRepository mailRepo;
     
-    EmailService(JavaMailSender mailSender, Place2BookClient p2bclient) {
+    EmailService(JavaMailSender mailSender, Place2BookClient p2bclient, EmailRepository mailRepo) {
         this.mailSender = mailSender;
         this.p2bclient = p2bclient;
+        this.mailRepo = mailRepo;
     }
     
     private Mail buildBbanRequestMail(Case _case) {
@@ -62,6 +66,13 @@ public class EmailService {
         msg.setTo(mail.getRecipient());
         msg.setSubject(mail.getSubject());
         msg.setText(mail.getBody());
-        mailSender.send(msg);
+        try {
+            mail.setMailStatus(status.SUCCESS);
+            mailSender.send(msg);
+            mailRepo.insert(mail);
+        } catch (MailException e) {
+            mail.setMailStatus(status.FAIL);
+            mailRepo.insert(mail);
+        }
     }
 }
