@@ -16,7 +16,6 @@ import com.place2book.internal.model.Organizer;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -31,27 +30,47 @@ class EmailServiceTest {
     @InjectMocks
     EmailService mailService;
     
+    private Optional<Organizer> createOrganizer(String name, String email) {
+        Organizer o = new Organizer();
+        o.setName(name);
+        o.setEmail(email);
+        return Optional.of(o);
+    }
+
+    private Case createCase(String orgId, String regNo, String accNo, BigDecimal amount) {
+        Case c = new Case();
+        c.setOrganizerId(orgId);
+        c.setRejectedRegistrationNumber(regNo);
+        c.setRejectedAccountNumber(accNo);
+        c.setAmount(amount);
+        return c;
+    }
+
     @Test
     void requestBbanByMail_sendsCorrectEmail() {
-        Case c = new Case();
-        c.setOrganizerId("1");
-        c.setRejectedRegistrationNumber("1234");
-        c.setRejectedAccountNumber("56789012");
-        c.setAmount(BigDecimal.valueOf(67));
-        
-        Organizer o = new Organizer();
-        o.setName("Anton");
-        o.setEmail("anton@aau.dk");
-        Optional<Organizer> oo = Optional.of(o);
-        
+        Case c = createCase("1", "1234", "56789012", BigDecimal.valueOf(67));
+        Optional<Organizer> oo = createOrganizer("Anton", "anton@aau.dk");
         when(p2bclient.getOrganizer(1L)).thenReturn(oo);
         
         mailService.requestBbanByMail(c);
         
-        verify(mailSender).send(any(SimpleMailMessage.class));
-        verify(mailSender).send(argThat((SimpleMailMessage mail) -> mail.getSubject().equals("Manglende konto nummer")));
         verify(mailSender).send(argThat((SimpleMailMessage mail) -> {
-                    mail.getSubject().equals("Manglende konto nummer");
+                    return mail.getSubject().equals("Manglende konto nummer")
+                        && mail.getText().contains(c.getRejectedRegistrationNumber()
+                                                   + "-"
+                                                   + c.getRejectedAccountNumber())
+                        && mail.getText().contains(oo.get().getName())
+                        && mail.getTo()[0].equals(oo.get().getEmail());
                 }));
     }
+    
+    // TODO: decide later how to handle MailException
+    // @Test
+    // void incorrectCaseFields_marksMailStatusFail() {
+    //     Case c = createCase("1", "1234", "56789012", BigDecimal.valueOf(67));
+    //     Optional<Organizer> oo = createOrganizer("Anton", "anton@aau.dk");
+    //     when(p2bclient.getOrganizer(1L)).thenReturn(oo);
+        
+    //     mailService.requestBbanByMail(c);
+    // }
 }

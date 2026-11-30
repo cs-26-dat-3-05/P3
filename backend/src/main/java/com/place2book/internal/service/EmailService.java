@@ -1,5 +1,7 @@
 package com.place2book.internal.service;
 
+import java.time.LocalDateTime;
+
 import com.place2book.internal.client.Place2BookClient;
 import com.place2book.internal.common.exceptions.NotFoundException;
 import com.place2book.internal.model.Case;
@@ -26,7 +28,7 @@ public class EmailService {
         this.p2bclient = p2bclient;
     }
     
-    private Mail createBbanRequestMail(Case _case) {
+    private Mail buildBbanRequestMail(Case _case) {
         Mail mail = new Mail();
         // TODO: fix type mismatch mellem organizerId i Case og p2bclient
         // måske refactor så db ikke kaldes
@@ -47,25 +49,19 @@ public class EmailService {
             + "Med venlig hilsen\n"
             + "Kundeservice"
             );
+            mail.setCreatedAt(LocalDateTime.now());
         return mail;
     }
     
+    // caller needs to update mail state (setMailstatus())
     public void requestBbanByMail(Case _case) {
-        Mail mail = createBbanRequestMail(_case);
+        Mail mail = buildBbanRequestMail(_case);
         
         SimpleMailMessage msg = new SimpleMailMessage();
         msg.setFrom(Place2BookEmail);
         msg.setTo(mail.getRecipient());
         msg.setSubject(mail.getSubject());
         msg.setText(mail.getBody());
-        try {
-            mailSender.send(msg);
-            mail.setMailStatus(status.SUCCESS);
-        }
-        catch(MailException e) {
-            // TODO: log exception passende sted 
-            System.err.println(e.getMessage());
-            mail.setMailStatus(status.FAIL);
-        }
+        mailSender.send(msg);
     }
 }

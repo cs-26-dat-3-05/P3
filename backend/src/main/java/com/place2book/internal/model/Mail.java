@@ -8,6 +8,7 @@ public class Mail {
     private String subject;
     private String body;
     private String recipient; // mail recipient
+    private LocalDateTime createdAt;
     private LocalDateTime sentAt;
     private status mailStatus;
     public enum status {
@@ -72,5 +73,13 @@ public class Mail {
 
     public void setSentAt(LocalDateTime sentAt) {
         this.sentAt = sentAt;
+    }
+    
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 }
