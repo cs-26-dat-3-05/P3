@@ -9,15 +9,18 @@ import org.springframework.web.client.RestClientException;
 
 import com.place2book.internal.client.DanskeBankClient;
 import com.place2book.internal.dto.DanskeBankTransactionsAPI.TransactionResponse;
+import com.place2book.internal.service.BankStatementService;
 
 @Component 
 public class BankStatementJob {
     Logger logger = LoggerFactory.getLogger(BankStatementJob.class);
 
     private final DanskeBankClient apiInitiator;
+    private final BankStatementService bankStatementService;
     
-    public BankStatementJob(DanskeBankClient apiInitiator){
+    public BankStatementJob(DanskeBankClient apiInitiator, BankStatementService bankStatementService){
         this.apiInitiator = apiInitiator;
+        this.bankStatementService = bankStatementService;
     }
     
     /**
@@ -29,7 +32,7 @@ public class BankStatementJob {
     * 
     * TO DO!!!!!! REMEMBER TO GRAB THE TRANSACTIONS WITH BankStatementService !!
     **/
-    @Scheduled(fixedDelay =  900000)
+    @Scheduled(fixedDelayString =  "${danske-bank.poll-interval}")
     public void ScheduledBankStatement(){
         try{
             TransactionResponse response = this.apiInitiator.ReturnedTransactions();

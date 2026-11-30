@@ -40,6 +40,7 @@ danske-bank:
   # TODO: Copy the exact base URL from the Danske Bank Developer Portal
   # (Account Transaction & Balance API -> View Specification -> Mock Service).
   transactions-base-url: ${DANSKE_BANK_TRANSACTIONS_BASE_URL:https://mock-api.danskebank.com/mock/sandbox/1.6.0/account-transaction-and-balance-api/v1/account-transaction-service}
+  poll-interval: 900000
 
 app:
   mail:

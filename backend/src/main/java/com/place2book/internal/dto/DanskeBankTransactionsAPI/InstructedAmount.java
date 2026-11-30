@@ -1,3 +1,3 @@
 package com.place2book.internal.dto.DanskeBankTransactionsAPI;
 
-public record InstructedAmount(String currency, String ammount){}
+public record InstructedAmount(String currency, String amount){}
