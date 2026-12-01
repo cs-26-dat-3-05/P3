@@ -42,7 +42,11 @@ public class BankStatementJob {
 
             List<BankTransactionDto> dtos = new ArrayList<>();
             for (TransactionResponse.Transaction t : response.transactions()){
+                try{
                 dtos.add(toDto(t));
+                } catch(Exception e){
+                    logger.error("Skipped a bank transaction that couldnt be read " + e);
+                }
             }
             bankStatementService.importReturnedPayouts(dtos);
         }
