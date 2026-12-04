@@ -16,12 +16,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class CaseService {
     private final CaseRepository caseRepository;
     private final CaseLogRepository caseLogRepository;
-    private final EmailService mailService;
+    // private final EmailService mailService;
 
-    CaseService(CaseRepository caseRepository, CaseLogRepository caseLogRepository, EmailService mailService) {
+    CaseService(CaseRepository caseRepository, CaseLogRepository caseLogRepository) {
         this.caseRepository = caseRepository;
         this.caseLogRepository = caseLogRepository;
-        this.mailService = mailService;
+        //this.mailService = mailService;
     }
 
     /**

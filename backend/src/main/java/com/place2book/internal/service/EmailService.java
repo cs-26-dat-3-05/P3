@@ -6,6 +6,7 @@ import com.place2book.internal.client.Place2BookClient;
 import com.place2book.internal.common.exceptions.NotFoundException;
 import com.place2book.internal.model.Case;
 import com.place2book.internal.model.CaseLog;
+import com.place2book.internal.model.CaseStatus;
 import com.place2book.internal.model.Mail;
 import com.place2book.internal.model.Mail.status;
 import com.place2book.internal.repository.EmailRepository;
@@ -57,8 +58,14 @@ public class EmailService {
         return mail;
     }
     
-    // caller needs to update mail state (setMailstatus())
+    /*
+      builds mail to send, attempts to send mail, and saves in db
+    */
     public void requestBbanByMail(Case _case) {
+        if (!caseHasCorrectStatus(_case)) {
+            throw new RuntimeException("Illegal state for case id: " + _case.getId());
+        }
+        
         Mail mail = buildBbanRequestMail(_case);
         
         SimpleMailMessage msg = new SimpleMailMessage();
@@ -74,5 +81,10 @@ public class EmailService {
             mail.setMailStatus(status.FAIL);
             mailRepo.insert(mail);
         }
+    }
+    
+    private boolean caseHasCorrectStatus(Case _case) {
+        return _case.getStatus() == CaseStatus.ORGANIZER_IDENTIFIED
+            || _case.getStatus() == CaseStatus.BANK_DETAILS_REQUESTED;
     }
 }

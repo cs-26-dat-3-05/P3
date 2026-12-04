@@ -14,7 +14,8 @@ public class Mail {
     public enum status {
         FAIL,
         SUCCESS
-    }    
+    }
+    
     public Mail() {
 
     }
