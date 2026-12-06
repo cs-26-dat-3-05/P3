@@ -37,12 +37,12 @@ class CaseRepositoryIT {
     @BeforeEach
     void insertOrganizersAndTransaction() {
         jdbc.sql("""
-                INSERT INTO Organizer (OrganizerID, Name, Email, RegistrationNumber, AccountNumber) VALUES
+                INSERT INTO organizers (id, name, email, registration_number, account_number) VALUES
                     ('it-1', 'IT organizer 1', 'one@example.com', '1234', '1234567890'),
                     ('it-2', 'IT organizer 2', 'two@example.com', '1234', '1234567890')
                 """).update();
         jdbc.sql("""
-                INSERT INTO Transaction (TransactionID, ULID, BookingDate, Amount, Currency, CreatedAt)
+                INSERT INTO transactions (id, ulid, booking_date, amount, currency, created_at)
                 VALUES (900001, '01ITTESTITTESTITTESTITTEST', '2026-11-01', 100.00, 'DKK', '2026-11-01 09:00:00')
                 """).update();
     }

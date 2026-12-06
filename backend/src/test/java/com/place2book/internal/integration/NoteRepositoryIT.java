@@ -42,11 +42,11 @@ class NoteRepositoryIT {
     @BeforeEach
     void insertCases() {
         jdbc.sql("""
-                INSERT INTO Organizer (OrganizerID, Name, Email, RegistrationNumber, AccountNumber)
+                INSERT INTO organizers (id, name, email, registration_number, account_number)
                 VALUES ('it-note', 'IT organizer', 'note@example.com', '1234', '1234567890')
                 """).update();
         jdbc.sql("""
-                INSERT INTO Transaction (TransactionID, ULID, BookingDate, Amount, Currency, CreatedAt)
+                INSERT INTO transactions (id, ulid, booking_date, amount, currency, created_at)
                 VALUES (900002, '01ITNOTEITNOTEITNOTEITNOTE', '2026-11-01', 100.00, 'DKK', '2026-11-01 09:00:00')
                 """).update();
         caseId = insertCase().getId();
