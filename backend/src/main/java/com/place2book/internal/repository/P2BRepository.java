@@ -53,8 +53,8 @@ public class P2BRepository {
             WHERE b.accprefix = :accprefix
             AND b.accmain = :accmain
             AND e.amount = :amount
-            """
-            ).param("accprefix", String.valueOf(accountPrefix))
+            """)
+            .param("accprefix", String.valueOf(accountPrefix))
             .param("accmain", String.valueOf(accountMain))
             .param("amount", amount)
             .query(Organizer.class)
