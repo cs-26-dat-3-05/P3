@@ -45,6 +45,9 @@ app:
   mail:
     from: ${APP_MAIL_FROM:no-reply@place2book.dk}
     test-recipient: ${APP_MAIL_TEST_RECIPIENT:test@example.com}
+  job:
+    mail-interval: ${APP_MAIL_INTERVAL:1 day}
+    cron: ${APP_CRON_JOB:*/10 * * * *}
 
 management:
   endpoints:

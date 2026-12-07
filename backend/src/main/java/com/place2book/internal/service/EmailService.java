@@ -61,7 +61,7 @@ public class EmailService {
     /*
       builds mail to send, attempts to send mail, and saves in db
     */
-    public void requestBbanByMail(Case _case) {
+    public Mail requestBbanByMail(Case _case) {
         if (!caseHasCorrectStatus(_case)) {
             throw new RuntimeException("Illegal state for case id: " + _case.getId());
         }
@@ -76,10 +76,10 @@ public class EmailService {
         try {
             mail.setMailStatus(status.SUCCESS);
             mailSender.send(msg);
-            mailRepo.insert(mail);
+            return mailRepo.insert(mail);
         } catch (MailException e) {
             mail.setMailStatus(status.FAIL);
-            mailRepo.insert(mail);
+            return mailRepo.insert(mail);
         }
     }
     
