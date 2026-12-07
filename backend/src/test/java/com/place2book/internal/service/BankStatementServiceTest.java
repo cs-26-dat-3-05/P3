@@ -70,7 +70,7 @@ class BankStatementServiceTest {
         when(bankStatementRepository.insertBankStatement()).thenReturn(3L);
         when(bankStatementRepository.insertTransaction(any())).thenReturn(10L);
     
-        service.importReturnedPayouts(List.of(dto("01M8QHDESGM4CHR5MZSMR9EZG8", "PMNT-ICDT-RRTN")));
+        service.importReturnedPayouts(List.of(dto("01M8QHYG12K560QJS15RN1M0YV", "PMNT-ICDT-RRTN")));
 
         verify(bankStatementRepository).insertBankStatement();
         verify(bankStatementRepository).insertTransaction(any());
