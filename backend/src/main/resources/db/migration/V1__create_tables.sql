@@ -16,6 +16,7 @@ CREATE TABLE Organizer(
     OrganizerID VARCHAR(30) PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
     Email TEXT NOT NULL,
+    Contact VARCHAR(50) NULL,
     Phone VARCHAR(50) NULL,
     RegistrationNumber VARCHAR(50) NOT NULL,
     AccountNumber VARCHAR(50) NOT NULL

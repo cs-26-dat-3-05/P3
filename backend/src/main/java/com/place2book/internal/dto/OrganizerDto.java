@@ -9,6 +9,7 @@ public record OrganizerDto(
         String email,
         String phone,
         String cvr,
+        String contact,
         List<BankAccountDto> bankAccounts,
         List<EventDto> events) {
 

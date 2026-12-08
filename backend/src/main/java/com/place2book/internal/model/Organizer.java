@@ -7,6 +7,7 @@ public class Organizer {
     private String email;
     private String phone;
     private String cvr;
+    private String contact;
     private String accMain; // Konto nr.
     private String accPrefix; // Reg nr.
 
@@ -51,6 +52,14 @@ public class Organizer {
 
     public void setCvr(String cvr) {
         this.cvr = cvr;
+    }
+
+    public String getContact() {
+        return contact;
+    }
+
+    public void setContact(String contact) {
+        this.contact = contact;
     }
 
     public String getAccMain() {
