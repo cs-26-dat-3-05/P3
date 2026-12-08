@@ -16,13 +16,16 @@ import { createGlobalStyle } from "styled-components";
  * Side wrapper med padding
  *   <main className="page">...</main>
  *
- * Klasser: box
+ * Klasser: box, label
  */
 
 const GlobalStyles = createGlobalStyle`
   :root {
     --primary-color: #333;
+    --secondary-color: #fff;
+    --label-color: #000;
     --background-color: #ffffff;
+    --background-table: #2F62D1;
     --font-main: 'Helvetica Neue', sans-serif;
 
     /* Border style */
@@ -47,6 +50,12 @@ const GlobalStyles = createGlobalStyle`
     border: var(--border);
     box-shadow: var(--shadow);
     padding: 8px;
+  }
+  .label{
+    color: var(--label-color);
+    margin: 0;
+    font-size: 11px;
+    text-transform: uppercase;
   }
 `;
 export default GlobalStyles;

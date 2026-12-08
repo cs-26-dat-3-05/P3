@@ -122,11 +122,13 @@ export default function Sagsoversigt() {
             onChange={(event) => setOwner(event.target.value)}
           >
             <option value="alle">alle</option>
-            {ownerOptions.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
+            {ownerOptions
+              .filter((name) => name && name.trim() !== "")
+              .map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
           </FilterSelect>
         </label>
       </Filters>
