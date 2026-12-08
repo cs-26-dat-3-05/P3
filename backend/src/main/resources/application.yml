@@ -8,6 +8,20 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  profiles:
+    active: dev
+  config:
+    import: "file:./secrets.yml"
+  cloud:
+   azure:
+     active-directory: 
+       enabled: true
+       application-type: web_application
+       profile:
+         tenant-id: ${microsoft.tenant-id}
+       credential:
+         client-id: ${microsoft.client-id}
+         client-secret: ${microsoft.client-secret}
 
   # The system's own database
   datasource:
