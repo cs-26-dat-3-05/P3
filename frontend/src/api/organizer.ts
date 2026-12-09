@@ -25,6 +25,7 @@ export interface Organizer {
   id: number;
   name: string;
   email: string;
+  contact: string;
   phone: string;
   cvr: string;
   bankAccounts: BankAccount[];

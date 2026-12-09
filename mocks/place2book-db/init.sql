@@ -4,11 +4,12 @@
 
 -- Organizer table
 CREATE TABLE organizer (
-    id    SERIAL     PRIMARY KEY,
-    name  TEXT       NOT NULL,
-    cvr   VARCHAR(8) NOT NULL UNIQUE,
-    email TEXT       NOT NULL,
-    phone TEXT       NULL
+    id        SERIAL         PRIMARY KEY,
+    name      TEXT           NOT NULL,
+    cvr       VARCHAR(8)     NOT NULL UNIQUE,
+    email     TEXT           NOT NULL,
+    contact   VARCHAR(50)    NULL,
+    phone     TEXT           NULL
 );
 
 -- BankAccount Table
@@ -31,10 +32,10 @@ CREATE TABLE event (
 );
 
 -- Test data
-INSERT INTO organizer (name, cvr, email, phone) VALUES
-    ('Aalborg Jazz Festival', '12345678', 'info@aalborgjazzfestival.dk', '12345678'),
-    ('Nordjysk Teaterforening', '87654321', 'kontakt@nordjyskteaterforening.dk', '87654321'),
-    ('Musikhuset Vest', '11223344', 'info@musikhusetvest.dk', '11223344');
+INSERT INTO organizer (name, cvr, email, contact, phone) VALUES
+    ('Aalborg Jazz Festival', '12345678', 'info@aalborgjazzfestival.dk', 'Mette', '12345678'),
+    ('Nordjysk Teaterforening', '87654321', 'kontakt@nordjyskteaterforening.dk', 'Hans', '87654321'),
+    ('Musikhuset Vest', '11223344', 'info@musikhusetvest.dk', 'Søren','11223344');
 
 INSERT INTO bank_account (organizer_id, accprefix, accmain, event_default, active) VALUES
     (1, '9070', '1234567890', TRUE,  TRUE),

@@ -21,7 +21,7 @@ public class P2BRepository {
     }
 
     public Optional<Organizer> findOrganizerById(long id) {
-        return jdbc.sql("SELECT id, name, cvr, email, phone FROM organizer WHERE id = ?")
+        return jdbc.sql("SELECT id, name, cvr, contact, email, phone FROM organizer WHERE id = ?")
                 .param(id)
                 .query(Organizer.class)
                 .optional();
@@ -46,7 +46,7 @@ public class P2BRepository {
     public Optional<Organizer> findOrganizerFromBankStatement(long accountPrefix, long accountMain, BigDecimal amount) {
         return jdbc.sql(
                 """
-                        SELECT o.id, o.name, o.cvr, o.email, o.phone
+                        SELECT o.id, o.name, o.cvr, o.contact, o.email, o.phone
                         FROM organizer o
                         JOIN bank_account b ON b.organizer_id = o.id
                         JOIN event e ON e.organizer_id = o.id

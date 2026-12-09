@@ -14,25 +14,21 @@ export const NotesHeader = styled.div`
   align-items: center;
   padding: 16px 20px;
   border-bottom: var(--border-sm);
-  background: #e4e1d9;
-`;
-
-export const HeaderLabel = styled.p`
-  margin: 0;
-  font-size: 11px;
-  color: #999;
+  background: var(--background-table);
 `;
 
 export const HeaderTitle = styled.p`
   margin: 4px 0 0;
   font-weight: bold;
+  color: var(--secondary-color);
 `;
 
 export const Badge = styled.span`
-  border: var(--border-sm);
-  padding: 4px 10px;
   font-size: 11px;
+  padding: 4px 12px;
   border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--secondary-color);
 `;
 
 export const NoteItem = styled.div`
