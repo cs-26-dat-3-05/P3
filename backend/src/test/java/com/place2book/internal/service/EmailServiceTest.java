@@ -33,7 +33,6 @@ import org.springframework.mail.javamail.JavaMailSender;
 @ExtendWith(MockitoExtension.class)
 class EmailServiceTest {
     @Mock JavaMailSender mailSender;
-    @Mock Place2BookClient p2bclient;
     @Mock EmailRepository mailRepo;
     
     @InjectMocks
@@ -61,7 +60,7 @@ class EmailServiceTest {
     void requestBbanByMail_sendsCorrectEmail_andInsertsEmail() {
         Case c = createCase(1, "1", "1234", "56789012", BigDecimal.valueOf(67), CaseStatus.ORGANIZER_IDENTIFIED);
         Optional<Organizer> oo = createOrganizer("Anton", "anton@aau.dk");
-        when(p2bclient.getOrganizer(1L)).thenReturn(oo);
+        when(mailRepo.findOrganizerById("1")).thenReturn(oo);
         
         mailService.requestBbanByMail(c);
         
@@ -98,7 +97,7 @@ class EmailServiceTest {
         Case c = createCase(1, "1", "1234", "56789012", BigDecimal.valueOf(67), CaseStatus.ORGANIZER_IDENTIFIED);
         Optional<Organizer> oo = createOrganizer("Anton", "anton@aau.dk");
         
-        when(p2bclient.getOrganizer(1L)).thenReturn(oo);
+        when(mailRepo.findOrganizerById("1")).thenReturn(oo);
         doThrow(new MailSendException("stubbed MailSendException")).when(mailSender).send(any(SimpleMailMessage.class));
         
         mailService.requestBbanByMail(c);

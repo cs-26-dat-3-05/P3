@@ -1,9 +1,11 @@
 package com.place2book.internal.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.place2book.internal.model.Case;
 import com.place2book.internal.model.Mail;
+import com.place2book.internal.model.Organizer;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -12,7 +14,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class EmailRepository {
     @Value("${app.job.mail-interval}")
-    private String mailInterval;
+    private String mailInterval; // the interval describing how often BBAN request mails are retried
     private final JdbcClient jdbc;
     
     EmailRepository(JdbcClient jdbc) {
@@ -28,12 +30,20 @@ public class EmailRepository {
             .list();
     }
     
-    // public List<Case> findCasesToMail() {
-    //     return jdbc.sql("SELECT * FROM cases WHERE status = 'ORGANIZER_IDENTIFIED' OR status = 'BANK_DETAILS_REQUESTED'")
-    //         .query(Case.class)
-    //         .list();
-    // }
+    public Optional<Organizer> findOrganizerById(String id) {
+        String organizerCols = "organizerId, name, email, phone, registrationNumber, accountNumber";
+        return jdbc.sql("SELECT " + organizerCols + " FROM organizer WHERE organizerId = ?")
+            .param(id)
+            .query(Organizer.class)
+                .optional();
+    }
     
+  
+    /**
+     * Finds cases that should get a BBAN request mail: cases with status
+     * ORGANIZER_IDENTIFIED or BANK_DETAILS_REQUESTED that have not had a
+     * successful mail within the last {@code app.job.mail-interval}.
+     */
     public List<Case> findCasesToMail() {
         return jdbc.sql(
             """
@@ -51,7 +61,9 @@ public class EmailRepository {
             .query(Case.class)
                 .list();
     }
-    
+    /**
+     * Inserts mail into mails table and returns mail
+    */
     public Mail insert(Mail mail) {
         return jdbc.sql("""
                         INSERT INTO mails (case_id, subject, body, recipient, status, sent_at)

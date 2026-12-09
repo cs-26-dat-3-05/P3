@@ -8,7 +8,6 @@ import com.place2book.internal.model.Case;
 import com.place2book.internal.model.CaseStatus;
 import com.place2book.internal.repository.CaseRepository;
 import com.place2book.internal.repository.EmailRepository;
-import com.place2book.internal.integration.CaseTestUtils;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

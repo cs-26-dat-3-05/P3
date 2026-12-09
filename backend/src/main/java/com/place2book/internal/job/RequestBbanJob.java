@@ -3,6 +3,7 @@ package com.place2book.internal.job;
 import java.util.List;
 
 import com.place2book.internal.model.Case;
+import com.place2book.internal.model.CaseStatus;
 import com.place2book.internal.model.Mail;
 import com.place2book.internal.model.Mail.status;
 import com.place2book.internal.repository.EmailRepository;
@@ -35,7 +36,7 @@ public class RequestBbanJob {
             try {
                 Mail mail = mailService.requestBbanByMail(c);
                 if (mail.getMailStatus() == status.SUCCESS) {
-                    caseService.changeStatus(c.getId(), c.getStatus(), null);
+                    caseService.changeStatus(c.getId(), CaseStatus.BANK_DETAILS_REQUESTED, "system");
                 }
             } catch(Exception e) {
                 // TODO: use Logger to log

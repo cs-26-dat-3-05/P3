@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class Case {
-
     private Long id;
     private CaseStatus status;
     private String organizerId;

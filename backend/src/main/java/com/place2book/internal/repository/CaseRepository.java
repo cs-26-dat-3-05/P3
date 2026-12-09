@@ -56,12 +56,6 @@ public class CaseRepository {
             .query(Case.class)
             .optional();
     }
-    
-    // TODO: finish implementing this query
-    // find all cases to email. only need list of case ids
-    // public List<Case> findCasesToMail() {
-    //     return jdbc.sql("SELECT");
-    // }
 
     /**
      * Inserts the case and returns it with the id and createdAt set by the database.

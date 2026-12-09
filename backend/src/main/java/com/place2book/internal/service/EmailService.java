@@ -24,20 +24,17 @@ public class EmailService {
     private String Place2BookEmail;
     
     private final JavaMailSender mailSender;
-    private final Place2BookClient p2bclient;
     private final EmailRepository mailRepo;
     
-    EmailService(JavaMailSender mailSender, Place2BookClient p2bclient, EmailRepository mailRepo) {
+    EmailService(JavaMailSender mailSender, EmailRepository mailRepo) {
         this.mailSender = mailSender;
-        this.p2bclient = p2bclient;
         this.mailRepo = mailRepo;
     }
     
     private Mail buildBbanRequestMail(Case _case) {
         Mail mail = new Mail();
-        // TODO: fix type mismatch mellem organizerId i Case og p2bclient
         // måske refactor så db ikke kaldes
-        Organizer o = p2bclient.getOrganizer(Long.valueOf(_case.getOrganizerId())).orElseThrow(() -> new NotFoundException("Organizer with id " + _case.getOrganizerId() + " not found"));
+        Organizer o = mailRepo.findOrganizerById(_case.getOrganizerId()).orElseThrow(() -> new NotFoundException("Organizer with id " + _case.getOrganizerId() + " not found"));
         mail.setCaseId(_case.getId());
         mail.setRecipient(o.getEmail());
         mail.setSubject("Manglende konto nummer");
