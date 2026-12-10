@@ -27,7 +27,8 @@ CREATE TABLE event (
     organizer_id    INTEGER NOT NULL REFERENCES organizer (id),
     bank_account_id INTEGER NOT NULL REFERENCES bank_account (id),
     name            TEXT    NOT NULL,
-    amount	    DECIMAL(18, 2)
+    amount	    DECIMAL(18, 2),
+    payout_date DATE
 );
 
 -- Test data
@@ -42,12 +43,15 @@ INSERT INTO bank_account (organizer_id, accprefix, accmain, event_default, activ
     (2, '5301', '0000123456', TRUE,  TRUE),
     (3, '2211', '4455667788', TRUE,  FALSE);
 
-INSERT INTO event (organizer_id, bank_account_id, name, amount) VALUES
-    (1, 1, 'Aalborg Jazz Festival 2026', 6767.67),
-    (1, 2, 'Jazz i Parken', 50.23),
-    (2, 3, 'Hamlet', 11.11),
-    (2, 3, 'Juleforestilling', 6.76),
-    (3, 4, 'Lars Lilholt', 9999999999.99);
+INSERT INTO event (organizer_id, bank_account_id, name, amount, payout_date) VALUES
+    (1, 1, 'Aalborg Jazz Festival 2026', 6767.67, '2026-12-01'),
+    (1, 2, 'Jazz i Parken', 50.23, '2026-12-10'),
+    (2, 3, 'Hamlet', 11.11, '2026-11-15'),
+    (2, 3, 'Juleforestilling', 6.76, '2026-10-30'),
+    (3, 4, 'Lars Lilholt', 9999999999.99, '2026-11-03'),
+    (1, 1, 'Ikast cirkus', 8608.00, '2026-12-07'),
+    (2, 3, 'Aalborg kultur og kongrescenter', 1000.00, '2026-12-09'),
+    (3, 4, 'Aab', 1000.00, '2026-12-09');
 
 -- Read-only user for backend
 CREATE ROLE p3_project_reader WITH LOGIN PASSWORD 'reader';
