@@ -1,11 +1,15 @@
 package com.place2book.internal.integration;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.place2book.internal.model.Case;
 import com.place2book.internal.model.CaseStatus;
+import com.place2book.internal.model.Mail;
+import com.place2book.internal.model.Mail.status;
 import com.place2book.internal.repository.CaseRepository;
+import com.place2book.internal.repository.EmailRepository;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 
@@ -33,6 +37,23 @@ class CaseTestUtils {
         c.setRejectedAccountNumber("1234567890");
         c.setAmount(new BigDecimal("100.00"));
         return caseRepository.insert(c);
+    }
+                 
+    static Mail insertMail(long caseId, status status, LocalDateTime time, EmailRepository mailRepo, JdbcClient jdbc) {
+        Mail m = new Mail();
+        m.setCaseId(caseId);
+        m.setSubject("subject");
+        m.setBody("body");
+        m.setRecipient("test@test.dk");
+        m.setCreatedAt(time);
+        m.setSentAt(time);
+        m.setMailStatus(status);
+        Mail inserted = mailRepo.insert(m);
+        jdbc.sql("UPDATE mails SET sent_at = :sent_at WHERE (id = :id)")
+            .param("sent_at", time)
+            .param("id", inserted.getId())
+            .update();
+        return inserted;
     }
                  
     static List<Long> ids(List<Case> cases) {

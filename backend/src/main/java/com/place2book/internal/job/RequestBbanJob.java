@@ -29,18 +29,21 @@ public class RequestBbanJob {
     
     private static final Logger log = LoggerFactory.getLogger(RequestBbanJob.class);
     
+    /**
+     * Cron job which is runs in interval defined in {@code ${app.job.cron}} 
+     * Sends BBAN request mail to all cases, where BBAN update is still pending
+    */
     @Scheduled(cron = "${app.job.cron}")
     public void runJob() {
         List<Case> cases = mailRepo.findCasesToMail();
         for (Case c : cases) {
             try {
                 Mail mail = mailService.requestBbanByMail(c);
-                if (mail.getMailStatus() == status.SUCCESS) {
+                if (mail.getMailStatus() == status.SUCCESS && c.getStatus() == CaseStatus.ORGANIZER_IDENTIFIED) {
                     caseService.changeStatus(c.getId(), CaseStatus.BANK_DETAILS_REQUESTED, "system");
                 }
             } catch(Exception e) {
-                // TODO: use Logger to log
-                System.err.println(e);
+                log.error("Could not request BBAN for case id: " + c.getId(), e);
             }
         }
     }
