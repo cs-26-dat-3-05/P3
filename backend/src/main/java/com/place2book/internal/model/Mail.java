@@ -5,6 +5,10 @@ import java.time.LocalDateTime;
 public class Mail {
     private Long id;
     private Long caseId; // which case the mail belongs to
+    private String messageId;
+    private String inReplyTo;
+    private String sender;
+    private direction direction;
     private String subject;
     private String body;
     private String recipient; // mail recipient
@@ -13,13 +17,50 @@ public class Mail {
     private status mailStatus;
     public enum status {
         FAIL,
-        SUCCESS
+        SUCCESS,
+        RECEIVED
+    }
+    public enum direction {
+        OUTGOING,
+        INCOMING
     }
     
     public Mail() {
 
     }
 
+    public String getMessageId() {
+        return messageId;
+    }
+    
+    public void setMessageId(String messageId) {
+        this.messageId = messageId;
+    }
+    
+    public String getInReplyTo() {
+        return inReplyTo;
+    }
+    
+    public void setInReplyTo(String inReplyTo) {
+        this.inReplyTo = inReplyTo;
+    }
+    
+    public String getSender() {
+        return sender;
+    }
+    
+    public void setSender(String sender) {
+        this.sender = sender;
+    }
+    
+    public direction getDirection() {
+        return direction;
+    }
+    
+    public void setDirection(direction direction) {
+        this.direction = direction;
+    }
+    
     public status getMailStatus() {
         return mailStatus;
     }

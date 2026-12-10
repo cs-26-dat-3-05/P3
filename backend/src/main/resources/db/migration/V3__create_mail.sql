@@ -1,6 +1,10 @@
 CREATE Table mails(
 id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 case_id BIGINT NOT NULL REFERENCES cases(id),
+message_id TEXT NULL UNIQUE,
+in_reply_to TEXT NULL,
+sender TEXT NOT NULL,
+direction VARCHAR(10) NOT NULL DEFAULT 'OUTGOING',
 subject TEXT NOT NULL,
 body TEXT NOT NULL,
 recipient TEXT NOT NULL,
@@ -8,5 +12,7 @@ created_at TIMESTAMP NOT NULL DEFAULT now(),
 sent_at TIMESTAMP NULL,
 status VARCHAR(30) NOT NULL,
 CONSTRAINT mail_check_status CHECK(status IN(
-'SUCCESS', 'FAIL'))
+'SUCCESS', 'FAIL', 'RECEIVED')),
+CONSTRAINT mail_check_direction CHECK(direction IN(
+'OUTGOING', 'INCOMING'))
 );
