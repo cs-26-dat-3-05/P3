@@ -10,18 +10,16 @@ spring:
       enabled: true
   profiles:
     active: dev
-  config:
-    import: "file:./secrets.yml"
   cloud:
    azure:
      active-directory: 
        enabled: true
        application-type: web_application
        profile:
-         tenant-id: ${microsoft.tenant-id}
+         tenant-id: ${AZURE_TENANT_ID}
        credential:
-         client-id: ${microsoft.client-id}
-         client-secret: ${microsoft.client-secret}
+         client-id: ${AZURE_CLIENT_ID}
+         client-secret: ${AZURE_CLIENT_SECRET}
 
   # The system's own database
   datasource:
