@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(OrganizerController.class)
 class OrganizerControllerTest {
-
+    
     @Autowired
     private MockMvc mockMvc;
 
