@@ -12,6 +12,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultMatcher;
 
+
 import com.place2book.internal.config.SecurityConfig;
 import com.place2book.internal.controller.CaseController;
 import com.place2book.internal.service.CaseService;
@@ -33,10 +34,11 @@ class SecurityConfigTest {
     }
 
     @Nested
-    @WebMvcTest(CaseController.class) // load only required controllers, instead of all
-    @Import(SecurityConfig.class)
+    @SpringBootTest 
+    @AutoConfigureMockMvc 
     @ActiveProfiles("dev")
     class DevProfile {
+
         @Autowired MockMvc mvc;
         @MockitoBean CaseService caseService;
 
