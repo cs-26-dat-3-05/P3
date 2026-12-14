@@ -4,7 +4,6 @@ import { useCreateNote } from "../../hooks/useNotes";
 import {
   Card,
   NotesHeader,
-  HeaderLabel,
   HeaderTitle,
   Badge,
   NoteItem,
@@ -42,7 +41,7 @@ export default function InternalNotes({ caseId, notes }: Props) {
     <Card>
       <NotesHeader>
         <div>
-          <HeaderLabel>KUN TIL INTERN BRUG</HeaderLabel>
+          <p className="label">KUN TIL INTERN BRUG</p>
           <HeaderTitle>Interne noter</HeaderTitle>
         </div>
         <Badge>

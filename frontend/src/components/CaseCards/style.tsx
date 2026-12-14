@@ -17,7 +17,8 @@ export const Card = styled.div.attrs({ className: "box" })`
 `;
 
 export const CardHeader = styled.div`
-  background-color: #e4e1d9;
+  background-color: var(--background-table);
+  color: var(--secondary-color);
   padding: 14px;
   text-transform: uppercase;
   font-size: 14px;
@@ -38,6 +39,10 @@ export const CardTable = styled.table`
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    &:hover {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 
   tr:last-child td {
