@@ -21,7 +21,7 @@ public class EmailRepository {
         this.jdbc = jdbc;
     }
 
-    private final String COLUMNS = "id, case_id, subject, body, recipient, created_at, sent_at, status AS mail_status";
+    private final String COLUMNS = "id, case_id, message_id, in_reply_to, sender, direction, subject, body, recipient, created_at, sent_at, status AS mail_status";
     
     public List<Mail> findMailThreadByCaseId(Long caseId) {
         return jdbc.sql("SELECT " + COLUMNS + " FROM mails WHERE case_id = ? ORDER BY created_at")
@@ -35,7 +35,7 @@ public class EmailRepository {
         return jdbc.sql("SELECT " + organizerCols + " FROM organizer WHERE organizerId = ?")
             .param(id)
             .query(Organizer.class)
-                .optional();
+            .optional();
     }
     
   
@@ -59,23 +59,27 @@ public class EmailRepository {
             )
             .param("jobInterval", mailInterval)
             .query(Case.class)
-                .list();
+            .list();
     }
     /**
      * Inserts mail into mails table and returns mail
-    */
+     */
     public Mail insert(Mail mail) {
         return jdbc.sql("""
-                        INSERT INTO mails (case_id, subject, body, recipient, status, sent_at)
-                        VALUES (:caseId, :subject, :body, :recipient, :mailStatus,
+                        INSERT INTO mails (case_id, message_id, in_reply_to, sender, direction, subject, body, recipient, status, sent_at)
+                        VALUES (:caseId, :message_id, :in_reply_to, :sender, :direction, :subject, :body, :recipient, :mailStatus,
                                 CASE WHEN :mailStatus = 'SUCCESS' THEN now() ELSE NULL END)
                         """ + "RETURNING " + COLUMNS)
                         .param("caseId", mail.getCaseId())
+                        .param("message_id", mail.getMessageId())
+                        .param("in_reply_to", mail.getInReplyTo())
+                        .param("sender", mail.getSender())
+                        .param("direction", mail.getDirection().name())
                         .param("subject", mail.getSubject())
                         .param("body", mail.getBody())
                         .param("recipient", mail.getRecipient())
                         .param("mailStatus", mail.getMailStatus().name())
                         .query(Mail.class)
                         .single();
+                        }
     }
-}

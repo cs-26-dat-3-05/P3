@@ -40,8 +40,8 @@ INSERT INTO Note(NoteID, CaseID, UserID, Content, CreatedAt) VALUES
     (4, 2, 2, 'Jeg har tjekket op på Svens lydgrotte og der mangler bare at bekræftes.', '2026-10-20 09:00:00'),
     (5, 3, 2, '100000 skal sendes så vær lige ekstra forsigtig.', '2026-11-02 09:00:00');
 
-INSERT INTO mails(case_id, subject, body, recipient, created_at, sent_at, status) VALUES
-    (1, 'Manglende konto nummer',
+INSERT INTO mails(case_id, message_id, sender, direction, subject, body, recipient, created_at, sent_at, status) VALUES
+    (1, '<case-1.xxxx>', 'kundeservice@p2b.dk', 'OUTGOING', 'Manglende konto nummer',
      'Hej Rekom Group a/s
 
 Vi har forsøgt at overføre 8372.85 DKK til din bankkonto (438205824291-5802853291), men overførslen er desværre blevet afvist af din bank.
@@ -54,7 +54,7 @@ Med venlig hilsen
 Kundeservice',
      'info@rekom.dk', '2026-10-02 09:00:00', '2026-10-02 09:00:00', 'SUCCESS'),
 
-    (1, 'Manglende konto nummer',
+    (1, '<case-1.xxxx2>', 'kundeservice@p2b.dk', 'OUTGOING', 'Manglende konto nummer',
      'Hej Rekom Group a/s
 
 Vi har forsøgt at overføre 8372.85 DKK til din bankkonto (438205824291-5802853291), men overførslen er desværre blevet afvist af din bank.
@@ -67,7 +67,7 @@ Med venlig hilsen
 Kundeservice',
      'info@rekom.dk', '2026-10-05 09:00:00', '2026-10-05 09:00:00', 'SUCCESS'),
 
-    (2, 'Manglende konto nummer',
+    (2, '<case-2.xxxx>', 'kundeservice@p2b.dk', 'OUTGOING', 'Manglende konto nummer',
      'Hej Svens lydgrotte
 
 Vi har forsøgt at overføre 24256.22 DKK til din bankkonto (138225826391-9862850221), men overførslen er desværre blevet afvist af din bank.
@@ -80,7 +80,7 @@ Med venlig hilsen
 Kundeservice',
      'svenslydgrotte@gmail.com', '2026-10-30 09:00:00', NULL, 'FAIL'),
 
-    (2, 'Manglende konto nummer',
+    (2, '<case-2.xxxx2>', 'kundeservice@p2b.dk', 'OUTGOING', 'Manglende konto nummer',
      'Hej Svens lydgrotte
 
 Vi har forsøgt at overføre 24256.22 DKK til din bankkonto (138225826391-9862850221), men overførslen er desværre blevet afvist af din bank.

@@ -1,6 +1,7 @@
 package com.place2book.internal.service;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 import com.place2book.internal.client.Place2BookClient;
 import com.place2book.internal.common.exceptions.NotFoundException;
@@ -8,6 +9,7 @@ import com.place2book.internal.model.Case;
 import com.place2book.internal.model.CaseLog;
 import com.place2book.internal.model.CaseStatus;
 import com.place2book.internal.model.Mail;
+import com.place2book.internal.model.Mail.direction;
 import com.place2book.internal.model.Mail.status;
 import com.place2book.internal.repository.EmailRepository;
 import com.place2book.internal.model.Organizer;
@@ -16,7 +18,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 
 @Service
 public class EmailService {
@@ -31,11 +37,18 @@ public class EmailService {
         this.mailRepo = mailRepo;
     }
     
+    private String generateMessageId(long caseId) {
+        return "<case-%d.%s".formatted(caseId, UUID.randomUUID().toString());
+    }
+    
     private Mail buildBbanRequestMail(Case _case) {
         Mail mail = new Mail();
         // måske refactor så db ikke kaldes
         Organizer o = mailRepo.findOrganizerById(_case.getOrganizerId()).orElseThrow(() -> new NotFoundException("Organizer with id " + _case.getOrganizerId() + " not found"));
         mail.setCaseId(_case.getId());
+        mail.setMessageId(generateMessageId(_case.getId()));
+        mail.setSender(Place2BookEmail);
+        mail.setDirection(direction.OUTGOING);
         mail.setRecipient(o.getEmail());
         mail.setSubject("Manglende konto nummer");
         mail.setBody(
@@ -63,18 +76,21 @@ public class EmailService {
             throw new RuntimeException("Illegal state for case id: " + _case.getId());
         }
         
-        Mail mail = buildBbanRequestMail(_case);
+        Mail mail = buildBbanRequestMail(_case);        
         
-        SimpleMailMessage msg = new SimpleMailMessage();
-        msg.setFrom(Place2BookEmail);
-        msg.setTo(mail.getRecipient());
-        msg.setSubject(mail.getSubject());
-        msg.setText(mail.getBody());
         try {
-            mail.setMailStatus(status.SUCCESS);
+            MimeMessage msg = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(msg, false, "UTF-8");
+            helper.setTo(mail.getRecipient());
+            helper.setFrom(mail.getSender());
+            helper.setSubject(mail.getSubject());
+            helper.setText(mail.getBody());
+            msg.setHeader("Message-ID", mail.getMessageId());
+            
             mailSender.send(msg);
+            mail.setMailStatus(status.SUCCESS);
             return mailRepo.insert(mail);
-        } catch (MailException e) {
+        } catch (MailException | MessagingException e) {
             mail.setMailStatus(status.FAIL);
             return mailRepo.insert(mail);
         }
