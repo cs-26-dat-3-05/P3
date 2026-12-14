@@ -38,6 +38,106 @@ export const EditButton = styled.button.attrs({ className: "box" })`
   }
 `;
 
+export const DialogBackdrop = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.45);
+`;
+
+export const EditDialog = styled.div.attrs({ className: "box" })`
+  && {
+    width: min(560px, 100%);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 0;
+    background: var(--background-color);
+  }
+`;
+
+export const DialogHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  color: var(--secondary-color);
+  background: var(--background-table);
+
+  h2 {
+    margin: 0;
+    font-size: 16px;
+    text-transform: uppercase;
+  }
+`;
+
+export const EditForm = styled.form`
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+`;
+
+export const EditField = styled.label`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+
+  input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #bcbcbc;
+    border-radius: 2px;
+    font: inherit;
+  }
+`;
+
+export const AccountFields = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 12px;
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+export const DialogActions = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+
+  button {
+    padding: 10px 16px;
+    border: 1px solid #bcbcbc;
+    background: var(--background-color);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button[type="submit"] {
+    border-color: var(--primary-color);
+    color: white;
+    background: var(--primary-color);
+  }
+
+  button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+  }
+`;
+
+export const FormError = styled.p`
+  margin: 0;
+  color: #b42318;
+  font-size: 13px;
+`;
+
 export const Tabs = styled.div`
   display: flex;
   gap: 32px;
