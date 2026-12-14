@@ -1,6 +1,7 @@
 ﻿import { useState } from "react";
 import { useQueries } from "@tanstack/react-query";
 import {
+  ActionNote,
   CaseName,
   CaseRow,
   CaseTable,
@@ -10,6 +11,7 @@ import {
   OverviewHeader,
   Progress,
   Status,
+  StatusCell,
   TableWrap,
 } from "./style";
 import { useCases } from "../../hooks/useCases";
@@ -61,9 +63,15 @@ export default function Sagsoversigt() {
     const step = STATUS_MAP[item.status]?.step;
     const searchableText =
       `${item.id} RP-${item.organizerId} ${item.organizerName}`.toLowerCase();
+    const matchesStatus =
+      status === "alle" ||
+      (status === "kraever_handling"
+        ? item.requiresAction
+        : item.status === status);
+
     return (
       searchableText.includes(query.toLowerCase()) &&
-      (status === "alle" || item.status === status) &&
+      matchesStatus &&
       (progress === "alle" || step === Number(progress)) &&
       (owner === "alle" || ownerByCase.get(item.id) === owner)
     );
@@ -94,6 +102,11 @@ export default function Sagsoversigt() {
             onChange={(event) => setStatus(event.target.value)}
           >
             <option value="alle">alle</option>
+
+            {cases.some((item) => item.requiresAction) && (
+              <option value="kraever_handling">Kræver handling</option>
+            )}
+
             {[...new Set(cases.map((item) => item.status))].map((value) => (
               <option key={value} value={value}>
                 {STATUS_MAP[value]?.label ?? value}
@@ -161,11 +174,14 @@ export default function Sagsoversigt() {
                 </td>
                 <td>{formatAmount(item.amount)}</td>
                 <td>
-                  <Status>
-                    {item.requiresAction
-                      ? "Kræver handling"
-                      : STATUS_MAP[item.status].label.toUpperCase()}
-                  </Status>
+                  <StatusCell>
+                    <Status>
+                      {STATUS_MAP[item.status].label.toUpperCase()}
+                    </Status>
+                    {item.requiresAction && (
+                      <ActionNote>Kræver handling</ActionNote>
+                    )}
+                  </StatusCell>
                 </td>
                 <td>
                   <Progress>
