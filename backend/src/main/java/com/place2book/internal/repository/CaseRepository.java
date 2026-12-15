@@ -61,10 +61,11 @@ public class CaseRepository {
      */
     public Case insert(Case newCase) {
         long id = jdbc.sql("""
-                INSERT INTO cases (organizer_id, transaction_id, status, event_id,
-                                   rejected_registration_number, rejected_account_number, amount)
-                VALUES (:organizerId, :transactionId, :status, :eventId,
-                        :rejectedRegistrationNumber, :rejectedAccountNumber, :amount)
+            INSERT INTO cases (organizer_id, transaction_id, status, event_id,
+                    rejected_registration_number, rejected_account_number, amount, requires_action)
+            VALUES (:organizerId, :transactionId, :status, :eventId,
+                :rejectedRegistrationNumber, :rejectedAccountNumber, :amount, :requiresAction)
+
                 RETURNING id
                 """)
                 .param("organizerId", newCase.getOrganizerId())
@@ -74,6 +75,7 @@ public class CaseRepository {
                 .param("rejectedRegistrationNumber", newCase.getRejectedRegistrationNumber())
                 .param("rejectedAccountNumber", newCase.getRejectedAccountNumber())
                 .param("amount", newCase.getAmount())
+                .param("requiresAction", newCase.getRequiresAction())
                 .query(Long.class)
                 .single();
 
