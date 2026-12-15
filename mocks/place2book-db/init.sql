@@ -51,7 +51,9 @@ INSERT INTO event (organizer_id, bank_account_id, name, amount, payout_date) VAL
     (3, 4, 'Lars Lilholt', 9999999999.99, '2026-11-03'),
     (1, 1, 'Ikast cirkus', 8608.00, '2026-12-07'),
     (2, 3, 'Aalborg kultur og kongrescenter', 1000.00, '2026-12-09'),
-    (3, 4, 'Aab', 1000.00, '2026-12-09');
+    (3, 4, 'Aab', 1000.00, '2026-12-09'),
+    (1, 2, 'Jazz brunch', 250.00, '2026-12-11'),
+    (1, 2, 'Jazz aften', 250.00, '2026-12-11');
 
 -- Read-only user for backend
 CREATE ROLE p3_project_reader WITH LOGIN PASSWORD 'reader';

@@ -3,6 +3,7 @@ package com.place2book.internal.repository;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDate;
 
 import com.place2book.internal.dto.PayoutMatch;
 import com.place2book.internal.model.BankAccount;
@@ -44,40 +45,20 @@ public class P2BRepository {
                 .list();
     }
 
-    public Optional<Organizer> findOrganizerFromBankStatement(long accountPrefix, long accountMain, BigDecimal amount) {
-        return jdbc.sql(
-                """
-                        SELECT o.id, o.name, o.cvr, o.email, o.phone
-                        FROM organizer o
-                        JOIN bank_account b ON b.organizer_id = o.id
-                        JOIN event e ON e.organizer_id = o.id
-                        WHERE b.accprefix = :accprefix
-                        AND b.accmain = :accmain
-                        AND e.amount = :amount
-                        """).param("accprefix", String.valueOf(accountPrefix))
-                .param("accmain", String.valueOf(accountMain))
-                .param("amount", amount)
-                .query(Organizer.class)
-                .optional();
-        // TODO: lidt funky at konto nr er varchars i db, men long i POJO
-
-
-        // Joins the event to each account thats paid and not only organizer since they can have several accounts
-        // String because leading zeros in account number is kept
-        // Returns a list since one account can have several payouts with equal amount so it must be set up for manual handling
-                    }
-        public List<PayoutMatch> findPayoutMatches(String registrationNumber, String accountNumber, BigDecimal amount){
+        // "Grabs" all matching event ids with organizer ids in event table chosen by amount and date interval.
+        // Then given the parameters amount, bookingdate -2 it finds whatever set of events matches that. 
+        // 0 or 2+ matches are handled in bankStatement service
+        public List<PayoutMatch> findPayoutMatches(BigDecimal amount, LocalDate bookingDate){
                     return jdbc.sql("""
-                SELECT event.organizer_id, event.id AS event_id
-                FROM bank_account
-                JOIN event ON event.bank_account_id = bank_account.id
-                WHERE bank_account.accprefix = :accprefix
-                  AND bank_account.accmain = :accmain
-                  AND event.amount = :amount
+                SELECT organizer_id, id AS event_id
+                FROM event
+                WHERE amount = :amount
+                  AND payout_date BETWEEN :fromDate and :toDate
+                  
                 """)
-                .param("accprefix", registrationNumber)
-                .param("accmain", accountNumber)
                 .param("amount", amount)
+                .param("fromDate", bookingDate.minusDays(2))
+                .param("toDate", bookingDate)
                 .query(PayoutMatch.class)
                 .list();
         }
