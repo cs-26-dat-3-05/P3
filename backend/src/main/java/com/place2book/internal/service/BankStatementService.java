@@ -3,11 +3,13 @@ package com.place2book.internal.service;
 import java.util.ArrayList;
 import java.util.List;
 import com.place2book.internal.dto.BankTransactionDto;
+import com.place2book.internal.dto.PayoutMatch;
 import com.place2book.internal.model.Transaction;
 
 import com.place2book.internal.repository.BankStatementRepository;
 import com.place2book.internal.repository.P2BRepository;
 import com.place2book.internal.model.Case;
+import com.place2book.internal.model.CaseStatus;
 
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
@@ -49,15 +51,31 @@ public class BankStatementService{
 
                 for(int i = 0; i < newTransactions.size(); i++){
                     BankTransactionDto dto = newTransactions.get(i);
-                    long transactionId = bankStatementRepository.insertTransaction(transaction(dto, statementId));
+                        long transactionId = bankStatementRepository.insertTransaction(transaction(dto, statementId));
 
-                    Case newCase = new Case();
-                    newCase.setTransactionId(transactionId);
-                    newCase.setRejectedRegistrationNumber(dto.registrationNumber());
-                    newCase.setRejectedAccountNumber(dto.accountNumber());
-                    newCase.setAmount(dto.amount());
+                        List<PayoutMatch> matches = p2bRepository.findPayoutMatches(
+                            dto.registrationNumber(), dto.accountNumber(), dto.amount());
 
-                    caseService.create(newCase, "system");
+                        Case newCase = new Case();
+                        newCase.setTransactionId(transactionId);
+                        newCase.setRejectedRegistrationNumber(dto.registrationNumber());
+                        newCase.setRejectedAccountNumber(dto.accountNumber());
+                        newCase.setAmount(dto.amount());
+
+                        boolean organizerFound = matches.size() == 1;
+                        if(organizerFound){
+                            PayoutMatch match = matches.get(0);
+                            newCase.setOrganizerId(String.valueOf(match.organizerId()));
+                            newCase.setEventId(String.valueOf(match.eventId()));
+                        } else {
+                            newCase.setRequiresAction(true);
+                        }
+
+                        Case created = caseService.create(newCase, "system");
+
+                        if(organizerFound){
+                            caseService.changeStatus(created.getId(), CaseStatus.ORGANIZER_IDENTIFIED, "system");
+                        }
 
                 }
 
