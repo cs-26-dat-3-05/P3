@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
+import com.place2book.internal.dto.PayoutMatch;
 import com.place2book.internal.model.BankAccount;
 import com.place2book.internal.model.Event;
 import com.place2book.internal.model.Organizer;
@@ -59,5 +60,26 @@ public class P2BRepository {
                 .query(Organizer.class)
                 .optional();
         // TODO: lidt funky at konto nr er varchars i db, men long i POJO
-    }
+
+
+        // Joins the event to each account thats paid and not only organizer since they can have several accounts
+        // String because leading zeros in account number is kept
+        // Returns a list since one account can have several payouts with equal amount so it must be set up for manual handling
+                    }
+        public List<PayoutMatch> findPayoutMatches(String registrationNumber, String accountNumber, BigDecimal amount){
+                    return jdbc.sql("""
+                SELECT event.organizer_id, event.id AS event_id
+                FROM bank_account
+                JOIN event ON event.bank_account_id = bank_account.id
+                WHERE bank_account.accprefix = :accprefix
+                  AND bank_account.accmain = :accmain
+                  AND event.amount = :amount
+                """)
+                .param("accprefix", registrationNumber)
+                .param("accmain", accountNumber)
+                .param("amount", amount)
+                .query(PayoutMatch.class)
+                .list();
+        }
+    
 }
