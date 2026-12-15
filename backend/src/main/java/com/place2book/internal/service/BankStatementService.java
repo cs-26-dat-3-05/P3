@@ -54,8 +54,9 @@ public class BankStatementService{
                         long transactionId = bankStatementRepository.insertTransaction(transaction(dto, statementId));
 
                         List<PayoutMatch> matches = p2bRepository.findPayoutMatches(
-                            dto.registrationNumber(), dto.accountNumber(), dto.amount());
+                            dto.amount(), dto.bookingDate());
 
+                        
                         Case newCase = new Case();
                         newCase.setTransactionId(transactionId);
                         newCase.setRejectedRegistrationNumber(dto.registrationNumber());
