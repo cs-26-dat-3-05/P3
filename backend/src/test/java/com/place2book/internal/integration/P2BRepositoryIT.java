@@ -43,17 +43,18 @@ public class P2BRepositoryIT {
         assertThat(matches).containsExactly(new PayoutMatch(1,6));
     }
 
-    @Test
-    void payoutOutsideWindow(){
-        // Event (ikast cirkus) is found by the amount and then its date (7 december) is compared with 10th and thus not in 2 day matching interval
-        List<PayoutMatch> matches = p2brepo.findPayoutMatches(new BigDecimal("8608.00"), LocalDate.of(2026, 12, 10));
-        assertThat(matches).isEmpty();
-    }
 
     @Test
     void wrongAmountReturnsNoMatch(){
         // Is there any event with 100 as amount on 8th december?
         List<PayoutMatch> matches = p2brepo.findPayoutMatches(new BigDecimal("100.00"), LocalDate.of(2026, 12, 8));
+        assertThat(matches).isEmpty();
+    }
+
+    @Test
+    void payoutOutsideWindow(){
+        // Event (ikast cirkus) is found by the amount and then its date (7 december) is compared with 10th and thus not in 2 day matching interval
+        List<PayoutMatch> matches = p2brepo.findPayoutMatches(new BigDecimal("8608.00"), LocalDate.of(2026, 12, 10));
         assertThat(matches).isEmpty();
     }
 

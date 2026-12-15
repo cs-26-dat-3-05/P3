@@ -20,7 +20,7 @@ public class DanskeBankClient {
     * 
     */
     public DanskeBankClient(RestClient.Builder RestClientBuilder){
-        this.restClient = RestClientBuilder.baseUrl("https://mock-api.danskebank.com/mock/sandbox/1.6.1/account-transaction-balance-api/v1/account-transaction-service/accounts/e03ef874-b6c5-5dbf-ac63-eae96984de22/transactions?bookingDateFrom=2025-10-10&bankTransactionCode=PMNT-ICDT-RRTN").build();
+        this.restClient = RestClientBuilder.baseUrl("https://mock-api.danskebank.com/mock/sandbox/1.6.1/account-transaction-balance-api/v1/account-transaction-service/accounts/e03ef874-b6c5-5dbf-ac63-eae96984de22/transactions?bookingDateFrom=2025-10-10&bankTransactionCode=PMNT-RCDT-RRTN").build();
     }
 
     /** 

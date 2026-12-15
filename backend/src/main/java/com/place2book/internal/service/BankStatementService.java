@@ -32,7 +32,7 @@ public class BankStatementService{
                 BankTransactionDto tx = transactions.get(i);
 
                 // We check if it contains right bankstatus code
-                if(!"PMNT-ICDT-RRTN".equals(tx.bankTransactionCode())){
+                if(!"PMNT-RCDT-RRTN".equals(tx.bankTransactionCode())){
                     continue;
                 }
                 // We check if the transaction already exists. Just skip, no reason storing dupes
