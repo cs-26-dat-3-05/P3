@@ -44,6 +44,11 @@ export interface UpdateCaseDetails {
   phone: string;
 }
 
+export interface UpdateCaseStatus {
+  status: Case["status"];
+  performedBy: string;
+}
+
 export const casesApi = {
   /** GET /api/cases */
   getAll: () => api.get<Case[]>("/cases"),
@@ -57,4 +62,7 @@ export const casesApi = {
   /** PUT /api/cases/{id}/details */
   updateDetails: (id: number, details: UpdateCaseDetails) =>
     api.put<CaseDetails>(`/cases/${id}/details`, details),
+  /** PATCH /api/cases/{id}/status */
+  updateStatus: (id: number, body: UpdateCaseStatus) =>
+    api.patch<Case>(`/cases/${id}/status`, body),
 };
