@@ -1,0 +1,175 @@
+{
+  "total": 3,
+  "count": 3,
+  "start": 0,
+  "items": [
+    {
+      "ID": "Tgp2Bg-M_2ItMhoXzVM0qirhF4T-jm_pCIx-WGAqwM4=@mailhog.example",
+      "From": {
+        "Relays": null,
+        "Mailbox": "fremmed",
+        "Domain": "example.com",
+        "Params": ""
+      },
+      "To": [
+        {
+          "Relays": null,
+          "Mailbox": "no-reply",
+          "Domain": "place2book.dk",
+          "Params": ""
+        }
+      ],
+      "Content": {
+        "Headers": {
+          "Content-Type": [
+            "text/plain; charset=UTF-8"
+          ],
+          "From": [
+            "fremmed@example.com"
+          ],
+          "Message-ID": [
+            "<unknown-1@example.com>"
+          ],
+          "Received": [
+            "from penthouse by mailhog.example (MailHog)\r\n          id Tgp2Bg-M_2ItMhoXzVM0qirhF4T-jm_pCIx-WGAqwM4=@mailhog.example; Thu, 17 Dec 2026 13:19:50 +0000"
+          ],
+          "Return-Path": [
+            "<fremmed@example.com>"
+          ],
+          "Subject": [
+            "Hello"
+          ],
+          "To": [
+            "no-reply@place2book.dk"
+          ]
+        },
+        "Body": "Hvem er du? Jeg skal ikke have en sag oprettet og I skal ikke gemme denne mail!",
+        "Size": 230,
+        "MIME": null
+      },
+      "Created": "2026-12-17T13:19:50.880030115Z",
+      "MIME": null,
+      "Raw": {
+        "From": "fremmed@example.com",
+        "To": [
+          "no-reply@place2book.dk"
+        ],
+        "Data": "From: fremmed@example.com\r\nTo: no-reply@place2book.dk\r\nSubject: Hello\r\nMessage-ID: <unknown-1@example.com>\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nHvem er du? Jeg skal ikke have en sag oprettet og I skal ikke gemme denne mail!",
+        "Helo": "penthouse"
+      }
+    },
+    {
+      "ID": "UlrCojAIQTR_RR4hypk-OZoWIEVBHh0p5cbNXLM8Wdg=@mailhog.example",
+      "From": {
+        "Relays": null,
+        "Mailbox": "no-reply",
+        "Domain": "place2book.dk",
+        "Params": ""
+      },
+      "To": [
+        {
+          "Relays": null,
+          "Mailbox": "info",
+          "Domain": "rekom.dk",
+          "Params": ""
+        }
+      ],
+      "Content": {
+        "Headers": {
+          "Content-Type": [
+            "text/plain; charset=UTF-8"
+          ],
+          "From": [
+            "no-reply@place2book.dk"
+          ],
+          "Message-ID": [
+            "<case-1.test@place2book.dk>"
+          ],
+          "Received": [
+            "from penthouse by mailhog.example (MailHog)\r\n          id UlrCojAIQTR_RR4hypk-OZoWIEVBHh0p5cbNXLM8Wdg=@mailhog.example; Thu, 17 Dec 2026 13:19:50 +0000"
+          ],
+          "Return-Path": [
+            "<no-reply@place2book.dk>"
+          ],
+          "Subject": [
+            "Manglende konto nummer"
+          ],
+          "To": [
+            "info@rekom.dk"
+          ]
+        },
+        "Body": "Hej Rekom",
+        "Size": 175,
+        "MIME": null
+      },
+      "Created": "2026-12-17T13:19:50.842057222Z",
+      "MIME": null,
+      "Raw": {
+        "From": "no-reply@place2book.dk",
+        "To": [
+          "info@rekom.dk"
+        ],
+        "Data": "From: no-reply@place2book.dk\r\nTo: info@rekom.dk\r\nSubject: Manglende konto nummer\r\nMessage-ID: <case-1.test@place2book.dk>\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nHej Rekom",
+        "Helo": "penthouse"
+      }
+    },
+    {
+      "ID": "hg8htd1fD3Ooexi9aHGT7gcsQ8JTmuP3mrHlP8xeWOk=@mailhog.example",
+      "From": {
+        "Relays": null,
+        "Mailbox": "info",
+        "Domain": "rekom.dk",
+        "Params": ""
+      },
+      "To": [
+        {
+          "Relays": null,
+          "Mailbox": "no-reply",
+          "Domain": "place2book.dk",
+          "Params": ""
+        }
+      ],
+      "Content": {
+        "Headers": {
+          "Content-Type": [
+            "text/plain; charset=UTF-8"
+          ],
+          "From": [
+            "info@rekom.dk"
+          ],
+          "In-Reply-To": [
+            "<case-1.test@place2book.dk>"
+          ],
+          "Message-ID": [
+            "<reply-1@rekom.dk>"
+          ],
+          "Received": [
+            "from penthouse by mailhog.example (MailHog)\r\n          id hg8htd1fD3Ooexi9aHGT7gcsQ8JTmuP3mrHlP8xeWOk=@mailhog.example; Thu, 17 Dec 2026 13:19:50 +0000"
+          ],
+          "Return-Path": [
+            "<info@rekom.dk>"
+          ],
+          "Subject": [
+            "Re: Manglende konto nummer"
+          ],
+          "To": [
+            "no-reply@place2book.dk"
+          ]
+        },
+        "Body": "Hej, mit nye kontonummer er 1234-5678901234. Håber det går hurtigt!",
+        "Size": 272,
+        "MIME": null
+      },
+      "Created": "2026-12-17T13:19:50.800342275Z",
+      "MIME": null,
+      "Raw": {
+        "From": "info@rekom.dk",
+        "To": [
+          "no-reply@place2book.dk"
+        ],
+        "Data": "From: info@rekom.dk\r\nTo: no-reply@place2book.dk\r\nSubject: Re: Manglende konto nummer\r\nMessage-ID: <reply-1@rekom.dk>\r\nIn-Reply-To: <case-1.test@place2book.dk>\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nHej, mit nye kontonummer er 1234-5678901234. Håber det går hurtigt!",
+        "Helo": "penthouse"
+      }
+    }
+  ]
+}

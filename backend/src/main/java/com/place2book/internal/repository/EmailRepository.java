@@ -82,4 +82,24 @@ public class EmailRepository {
                         .query(Mail.class)
                         .single();
                         }
+    
+        public boolean mailHasOpenCase(String email) {
+            return jdbc.sql("SELECT EXISTS(SELECT 1 FROM organizer WHERE email = ?)")
+                .param(email)
+                .query(boolean.class)
+                    .single();
+        }
+        
+        public Optional<Long> findCaseIdByMail(String mail) {
+            return jdbc.sql(
+                """
+                SELECT c.id FROM cases c
+                JOIN organizer o ON o.organizerid = c.organizer_id
+                WHERE o.email = :mail
+                """
+                )
+                .param("mail", mail)
+                .query(Long.class)
+                    .optional();
+        }
     }

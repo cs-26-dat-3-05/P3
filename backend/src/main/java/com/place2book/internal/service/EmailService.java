@@ -1,9 +1,9 @@
 package com.place2book.internal.service;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.UUID;
 
-import com.place2book.internal.client.Place2BookClient;
 import com.place2book.internal.common.exceptions.NotFoundException;
 import com.place2book.internal.model.Case;
 import com.place2book.internal.model.CaseLog;
@@ -16,7 +16,6 @@ import com.place2book.internal.model.Organizer;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -38,7 +37,7 @@ public class EmailService {
     }
     
     private String generateMessageId(long caseId) {
-        return "<case-%d.%s".formatted(caseId, UUID.randomUUID().toString());
+        return "<case-%d.%s@place2book.dk>".formatted(caseId, UUID.randomUUID().toString());
     }
     
     private Mail buildBbanRequestMail(Case _case) {
@@ -99,5 +98,13 @@ public class EmailService {
     private boolean caseHasCorrectStatus(Case _case) {
         return _case.getStatus() == CaseStatus.ORGANIZER_IDENTIFIED
             || _case.getStatus() == CaseStatus.BANK_DETAILS_REQUESTED;
+    }
+    
+    public boolean mailHasOpenCase(String email) {
+        return mailRepo.mailHasOpenCase(email);
+    }
+    
+    public Optional<Long> findCaseIdByMail(String mail) {
+        return mailRepo.findCaseIdByMail(mail);
     }
 }

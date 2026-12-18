@@ -6,6 +6,7 @@ public class Mail {
     private Long id;
     private Long caseId; // which case the mail belongs to
     private String messageId;
+    private String mailhogId;
     private String inReplyTo;
     private String sender;
     private direction direction;
@@ -29,6 +30,14 @@ public class Mail {
 
     }
 
+    public String getMailHogId() {
+        return mailhogId;
+    }
+    
+    public String setMailHogId(String mailhogId) {
+        return this.mailhogId = mailhogId;
+    }
+    
     public String getMessageId() {
         return messageId;
     }
@@ -123,5 +132,23 @@ public class Mail {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    @Override
+    public String toString() {
+        return "Mail{" +
+            "id=" + id +
+            ", caseId=" + caseId +
+            ", messageId='" + messageId + '\'' +
+            ", inReplyTo='" + inReplyTo + '\'' +
+            ", sender='" + sender + '\'' +
+            ", recipient='" + recipient + '\'' +
+            ", direction=" + direction +
+            ", mailStatus=" + mailStatus +
+            ", subject='" + subject + '\'' +
+            ", createdAt=" + createdAt +
+            ", sentAt=" + sentAt +
+            ", body='" + body + '\'' +
+            '}';
     }
 }

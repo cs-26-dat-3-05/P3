@@ -29,6 +29,11 @@ import org.springframework.mail.MailException;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import jakarta.mail.MessagingException;
+import jakarta.mail.Session;
+import jakarta.mail.internet.MimeMessage;
 
 @ExtendWith(MockitoExtension.class)
 class EmailServiceTest {
@@ -61,18 +66,26 @@ class EmailServiceTest {
         Case c = createCase(1, "1", "1234", "56789012", BigDecimal.valueOf(67), CaseStatus.ORGANIZER_IDENTIFIED);
         Optional<Organizer> oo = createOrganizer("Anton", "anton@aau.dk");
         when(mailRepo.findOrganizerById("1")).thenReturn(oo);
+        when(mailSender.createMimeMessage()).thenReturn((new MimeMessage((Session) null)));
+        // stub DI'ed mail field, since
+        ReflectionTestUtils.setField(mailService, "Place2BookEmail", "no-reply@place2book.dk");
         
         mailService.requestBbanByMail(c);
         
         // correct mail is passed to send()
-        verify(mailSender).send(argThat((SimpleMailMessage mail) -> {
-                    return mail.getSubject().equals("Manglende konto nummer")
-                        && mail.getText().contains(c.getRejectedRegistrationNumber()
-                                                   + "-"
-                                                   + c.getRejectedAccountNumber())
-                        && mail.getText().contains(oo.get().getName())
-                        && mail.getTo()[0].equals(oo.get().getEmail());
-                }));
+        verify(mailSender).send(argThat((MimeMessage mail) -> {
+                    try {
+                        return mail.getSubject().equals("Manglende konto nummer")
+                            && mail.getContent().toString().contains(
+                                c.getRejectedRegistrationNumber()
+                                + "-"
+                                + c.getRejectedAccountNumber())
+                            && mail.getContent().toString().contains(oo.get().getName())
+                        && mail.getAllRecipients()[0].toString().equals(oo.get().getEmail());
+                    } catch (Exception e) {
+                        return false;
+                    }
+        }));
         
         // insert is called once, and mail status is set to success
         verify(mailRepo).insert(argThat((Mail mail) -> {
@@ -98,7 +111,9 @@ class EmailServiceTest {
         Optional<Organizer> oo = createOrganizer("Anton", "anton@aau.dk");
         
         when(mailRepo.findOrganizerById("1")).thenReturn(oo);
-        doThrow(new MailSendException("stubbed MailSendException")).when(mailSender).send(any(SimpleMailMessage.class));
+        when(mailSender.createMimeMessage()).thenReturn((new MimeMessage((Session) null)));
+        ReflectionTestUtils.setField(mailService, "Place2BookEmail", "no-reply@place2book.dk");
+        doThrow(new MailSendException("cannot send")).when(mailSender).send(any(MimeMessage.class));
         
         mailService.requestBbanByMail(c);
         

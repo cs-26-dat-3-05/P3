@@ -23,6 +23,7 @@ spring:
   mail:
     host: ${SPRING_MAIL_HOST:localhost}
     port: ${SPRING_MAIL_PORT:1025}
+    base-url: ${MAILHOG_API_BASE_URL:http://mailhog:8025}
     properties:
       "[mail.smtp.connectiontimeout]": 5000
       "[mail.smtp.timeout]": 3000
