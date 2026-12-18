@@ -1,11 +1,11 @@
 -- Organizers, events, bank accounts and amounts match mocks/place2book-db/init.sql,
 -- so an id in this database points to the same data in Place2Book's database
-TRUNCATE transactions, organizers, User_Table, cases, case_log, retransfers, notes RESTART IDENTITY CASCADE;
+TRUNCATE transactions, organizers, User_Table, cases, case_log, retransfers, notes, bank_statement RESTART IDENTITY CASCADE;
 
-INSERT INTO transactions(id, ulid, booking_date, amount, currency, remittance_text, created_at) VALUES
-    (1, '01M6F3TCCKQXZW4M9TPK0VEHA1', '2026-09-30', 6767.67, 'DKK', 'Udbetaling Place2Book den 30. september 2026', '2026-09-30 09:00:00'),
-    (2, '01M6F44A7A5N59T2XPX66T0HT9', '2026-10-16', 11.11, 'SEK', 'Udbetaling Place2Book den 16. oktober 2026', '2026-10-16 09:00:00'),
-    (3, '01M6F47ZAHJBHRE24HW0M0QSP1', '2026-11-01', 6.76, 'DKK', 'Udbetaling Place2Book den 1. november 2026', '2026-11-01 09:00:00');
+INSERT INTO transactions(ulid, booking_date, amount, currency, remittance_text, created_at) VALUES
+    ('01M6F3TCCKQXZW4M9TPK0VEHA1', '2026-09-30', 6767.67, 'DKK', 'Udbetaling Place2Book den 30. september 2026', '2026-09-30 09:00:00'),
+    ('01M6F44A7A5N59T2XPX66T0HT9', '2026-10-16', 11.11, 'SEK', 'Udbetaling Place2Book den 16. oktober 2026', '2026-10-16 09:00:00'),
+    ('01M6F47ZAHJBHRE24HW0M0QSP1', '2026-11-01', 6.76, 'DKK', 'Udbetaling Place2Book den 1. november 2026', '2026-11-01 09:00:00');
 
 INSERT INTO organizers(id, name, email, contact, phone, registration_number, account_number) VALUES
     ('1', 'Aalborg Jazz Festival', 'info@aalborgjazzfestival.dk', 'Mette', '12345678', '9070', '1234567890'),
