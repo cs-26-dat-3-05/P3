@@ -55,7 +55,7 @@ class EmailRepositoryIT {
     @Test
     void findCasesToMail_resendsFailStatus() {
         Case case1 = CaseTestUtils.insertCase("it-1", CaseStatus.BANK_DETAILS_REQUESTED, caseRepo);
-        CaseTestUtils.insertMail(case1.getId(), status.FAIL, LocalDateTime.now().minusHours(2), mailRepo, jdbc);
+        CaseTestUtils.insertMail(case1.getId(), "test@p2b.dk", status.FAIL, LocalDateTime.now().minusHours(2), mailRepo, jdbc);
         
         List<Case> cases = mailRepo.findCasesToMail();
         
@@ -63,9 +63,9 @@ class EmailRepositoryIT {
     }
     
     @Test
-    void findCasesToMail_excludesRecentSucces() {
+    void findCasesToMail_excludesRecentSuccess() {
         Case c = CaseTestUtils.insertCase("it-1", CaseStatus.BANK_DETAILS_RECEIVED, caseRepo);
-        CaseTestUtils.insertMail(c.getId(), status.SUCCESS, LocalDateTime.now().minusMinutes(67), mailRepo, jdbc);
+        CaseTestUtils.insertMail(c.getId(), "test@p2b.dk", status.SUCCESS, LocalDateTime.now().minusMinutes(67), mailRepo, jdbc);
         
         List<Case> cases = mailRepo.findCasesToMail();
         
@@ -75,7 +75,7 @@ class EmailRepositoryIT {
     @Test
     void findCasesToMail_includesOldSuccess() {
         Case c = CaseTestUtils.insertCase("it-1", CaseStatus.BANK_DETAILS_REQUESTED, caseRepo);
-        CaseTestUtils.insertMail(c.getId(), status.SUCCESS, LocalDateTime.now().minusDays(2), mailRepo, jdbc);
+        CaseTestUtils.insertMail(c.getId(), "test@p2b.dk", status.SUCCESS, LocalDateTime.now().minusDays(2), mailRepo, jdbc);
         
         List<Case> cases = mailRepo.findCasesToMail();
         

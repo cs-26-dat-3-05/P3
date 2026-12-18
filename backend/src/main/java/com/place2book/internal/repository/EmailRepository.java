@@ -31,8 +31,8 @@ public class EmailRepository {
     }
     
     public Optional<Organizer> findOrganizerById(String id) {
-        String organizerCols = "organizerId, name, email, phone, registrationNumber, accountNumber";
-        return jdbc.sql("SELECT " + organizerCols + " FROM organizer WHERE organizerId = ?")
+        String organizerCols = "id, name, email, phone, registration_number, account_number";
+        return jdbc.sql("SELECT " + organizerCols + " FROM organizers WHERE id = ?")
             .param(id)
             .query(Organizer.class)
             .optional();
