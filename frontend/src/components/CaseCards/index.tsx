@@ -1,4 +1,4 @@
-import type { Case } from "../../api/cases";
+import type { Case, CaseDetails } from "../../api/cases";
 import type { Organizer } from "../../api/organizer";
 import { useOrganizer } from "../../hooks/useOrganizer";
 import { STATUS_MAP } from "../../constants/caseStatus";
@@ -18,7 +18,7 @@ interface CardData {
   rows: CardRow[];
 }
 
-type Props = { caseData: Case };
+type Props = { caseData: Case; details: CaseDetails | null };
 
 const EMPTY = "—";
 const LOADING = "…";
@@ -41,11 +41,12 @@ function getPaymentDateText(caseData: Case): string {
 
 function buildCards(
   caseData: Case,
+  details: CaseDetails | null,
   organizer: Organizer | null,
   organizerLoading: boolean,
 ): CardData[] {
   const organizerValue = (value: string | null | undefined) =>
-    organizerLoading ? LOADING : value || EMPTY;
+    value == null && organizerLoading ? LOADING : value || EMPTY;
 
   return [
     {
@@ -80,7 +81,10 @@ function buildCards(
         {
           label: "KORREKT KONTONUMMER",
           id: "correctAccount",
-          value: getCorrectAccountText(caseData),
+          value:
+            details?.correctRegistrationNumber || details?.correctAccountNumber
+              ? `${details.correctRegistrationNumber ?? ""} / ${details.correctAccountNumber ?? ""}`
+              : getCorrectAccountText(caseData),
         },
         {
           label: "BETALINGSDATO",
@@ -97,28 +101,28 @@ function buildCards(
         {
           label: "KONTAKTPERSON",
           id: "contact",
-          value: organizerValue(EMPTY), // update to contact when backend is updated
+          value: organizerValue(details?.contact ?? organizer?.contact),
         },
         {
           label: "E-MAIL",
           id: "email",
-          value: organizerValue(organizer?.email),
+          value: organizerValue(details?.email ?? organizer?.email),
         },
         {
           label: "TELEFON",
           id: "phone",
-          value: organizerValue(organizer?.phone),
+          value: organizerValue(details?.phone ?? organizer?.phone),
         },
       ],
     },
   ];
 }
 
-export default function CaseCards({ caseData }: Props) {
+export default function CaseCards({ caseData, details }: Props) {
   const { organizer, loading: organizerLoading } = useOrganizer(
     Number(caseData.organizerId),
   );
-  const cards = buildCards(caseData, organizer, organizerLoading);
+  const cards = buildCards(caseData, details, organizer, organizerLoading);
 
   const columns = cards.map((card) => `minmax(0, ${card.span}fr)`).join(" "); // => `minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr)`
 

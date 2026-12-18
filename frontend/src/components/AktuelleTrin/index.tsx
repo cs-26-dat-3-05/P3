@@ -30,26 +30,26 @@ const STEP_DEFINITIONS: {
   doneAt: Case["status"];
 }[] = [
   {
-    title: "Returnering registreret",
+    title: STATUS_MAP.REGISTERED.label,
     description: "Registreret automatisk fra Danske Banks kontoudtog",
     doneAt: "REGISTERED",
   },
   {
-    title: "Arrangør identificeret",
+    title: STATUS_MAP.ORGANIZER_IDENTIFIED.label,
     description: "Kontaktoplysninger kontrolleret, herunder e-mail",
     doneAt: "ORGANIZER_IDENTIFIED",
   },
   {
-    title: "Nye bankoplysninger efterspurgt",
+    title: STATUS_MAP.BANK_DETAILS_REQUESTED.label,
     description: "Automatisk mail sendt",
     doneAt: "BANK_DETAILS_REQUESTED",
   },
   {
-    title: "Afventer korrekt kontonummer",
+    title: STATUS_MAP.BANK_DETAILS_RECEIVED.label,
     doneAt: "BANK_DETAILS_RECEIVED",
   },
   {
-    title: "Udbetaling genindsendt",
+    title: STATUS_MAP.RETRANSFERRED.label,
     doneAt: "RETRANSFERRED",
   },
 ];

@@ -1,5 +1,5 @@
 import KpiCards from "../../components/KpiCard";
-import Sagsoversigt from "../../components/Sagsoversigt/Sagsoversigt";
+import Sagsoversigt from "../../components/Sagsoversigt/index";
 import { Heading } from "./style";
 
 export function OverviewPage() {

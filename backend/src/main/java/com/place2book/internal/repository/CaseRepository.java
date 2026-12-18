@@ -13,14 +13,14 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class CaseRepository {
-    // Case columns + organizer name. c = cases, o = organizer
+    // Case columns + organizer name. c = cases, o = organizers
     private static final String SELECT_WITH_ORGANIZER = """
             SELECT c.id, c.organizer_id, c.transaction_id, c.status, c.event_id,
                    c.rejected_registration_number, c.rejected_account_number,
                    c.amount, c.created_at, c.requires_action,
                    o.name AS organizer_name
             FROM cases c
-            LEFT JOIN organizer o ON o.organizerid = c.organizer_id
+            LEFT JOIN organizers o ON o.id = c.organizer_id
             """;
 
     private final JdbcClient jdbc;

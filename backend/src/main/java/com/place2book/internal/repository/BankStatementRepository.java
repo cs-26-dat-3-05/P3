@@ -24,7 +24,7 @@ public class BankStatementRepository{
 
     // Since ulid is not generated (UNIQUE) in v1 we make a check if the row we insert has a ulid thats already in the table transaction
     public boolean existsByUlid(String ulid){
-        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM TRANSACTION WHERE ULID = ?)")
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM transactions WHERE ulid = ?)")
             .param(ulid)
             .query(Boolean.class)
             .single();
@@ -33,9 +33,9 @@ public class BankStatementRepository{
     // Now for createdAt 
     public long insertTransaction(Transaction tx){
         return jdbc.sql("""
-            INSERT INTO Transaction (ULID,bank_statement_id, BookingDate, Amount, Currency, RemittanceText, CreatedAt)
+            INSERT INTO transactions (ulid, bank_statement_id, booking_date, amount, currency, remittance_text, created_at)
             VALUES (:ulid, :bankStatementId, :bookingDate, :amount, :currency, :remittanceText, now())
-            RETURNING TransactionID
+            RETURNING id
         """)
         .param("ulid", tx.getUlid())
         .param("bankStatementId", tx.getBankStatementId())

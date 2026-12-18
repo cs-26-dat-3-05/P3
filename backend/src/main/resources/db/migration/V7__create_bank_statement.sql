@@ -7,10 +7,10 @@ CREATE TABLE bank_statement(
     created_at      TIMESTAMP   NOT NULL DEFAULT now()    
 );
 
-ALTER TABLE Transaction
+ALTER TABLE transactions
     ADD COLUMN bank_statement_id BIGINT NULL REFERENCES bank_statement(id);
 
-ALTER TABLE Transaction
-    ALTER COLUMN TransactionID ADD GENERATED ALWAYS AS IDENTITY;
+ALTER TABLE transactions
+    ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY;
 
-SELECT setval(pg_get_serial_sequence('transaction', 'transactionid'), COALESCE(MAX(TransactionID), 0) + 1, false) FROM Transaction;
+SELECT setval(pg_get_serial_sequence('transactions', 'id'), COALESCE(MAX(id), 0) + 1, false) FROM transactions;

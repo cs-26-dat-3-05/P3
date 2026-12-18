@@ -50,7 +50,7 @@ class BankStatementRepositoryIT{
         long id = bankStatementRepository.insertTransaction(transaction("01M8D6E1QFAZMV8VK046N23VCH",statementId));
         assertThat(id).isPositive();
 
-        Long storedStatementId = jdbc.sql("SELECT bank_statement_id FROM TRANSACTION WHERE TransactionID = ?")
+        Long storedStatementId = jdbc.sql("SELECT bank_statement_id FROM transactions WHERE id = ?")
             .param(id)
             .query(Long.class)
             .single();

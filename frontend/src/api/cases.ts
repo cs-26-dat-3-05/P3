@@ -27,6 +27,28 @@ export interface CaseHistoryEntry {
   createdAt: string;
 }
 
+export interface CaseDetails {
+  caseId: number;
+  correctRegistrationNumber: string | null;
+  correctAccountNumber: string | null;
+  contact: string | null;
+  email: string | null;
+  phone: string | null;
+}
+
+export interface UpdateCaseDetails {
+  correctRegistrationNumber: string;
+  correctAccountNumber: string;
+  contact: string;
+  email: string;
+  phone: string;
+}
+
+export interface UpdateCaseStatus {
+  status: Case["status"];
+  performedBy: string;
+}
+
 export const casesApi = {
   /** GET /api/cases */
   getAll: () => api.get<Case[]>("/cases"),
@@ -35,4 +57,12 @@ export const casesApi = {
   /** GET /api/cases/{id}/history */
   getHistory: (id: number) =>
     api.get<CaseHistoryEntry[]>(`/cases/${id}/history`),
+  /** GET /api/cases/{id}/details */
+  getDetails: (id: number) => api.get<CaseDetails>(`/cases/${id}/details`),
+  /** PUT /api/cases/{id}/details */
+  updateDetails: (id: number, details: UpdateCaseDetails) =>
+    api.put<CaseDetails>(`/cases/${id}/details`, details),
+  /** PATCH /api/cases/{id}/status */
+  updateStatus: (id: number, body: UpdateCaseStatus) =>
+    api.patch<Case>(`/cases/${id}/status`, body),
 };

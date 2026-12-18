@@ -23,7 +23,7 @@ public class P2BRepository {
     }
 
     public Optional<Organizer> findOrganizerById(long id) {
-        return jdbc.sql("SELECT id, name, cvr, email, phone FROM organizer WHERE id = ?")
+        return jdbc.sql("SELECT id, name, cvr, contact, email, phone FROM organizer WHERE id = ?")
                 .param(id)
                 .query(Organizer.class)
                 .optional();
@@ -45,22 +45,22 @@ public class P2BRepository {
                 .list();
     }
 
-        // "Grabs" all matching event ids with organizer ids in event table chosen by amount and date interval.
-        // Then given the parameters amount, bookingdate -2 it finds whatever set of events matches that. 
-        // 0 or 2+ matches are handled in bankStatement service
-        public List<PayoutMatch> findPayoutMatches(BigDecimal amount, LocalDate bookingDate){
-                    return jdbc.sql("""
-                SELECT organizer_id, id AS event_id
-                FROM event
-                WHERE amount = :amount
-                  AND payout_date BETWEEN :fromDate and :toDate
-                  
-                """)
-                .param("amount", amount)
-                .param("fromDate", bookingDate.minusDays(2))
-                .param("toDate", bookingDate)
-                .query(PayoutMatch.class)
-                .list();
-        }
+    // "Grabs" all matching event ids with organizer ids in event table chosen by amount and date interval.
+    // Then given the parameters amount, bookingdate -2 it finds whatever set of events matches that. 
+    // 0 or 2+ matches are handled in bankStatement service
+    public List<PayoutMatch> findPayoutMatches(BigDecimal amount, LocalDate bookingDate){
+                return jdbc.sql("""
+            SELECT organizer_id, id AS event_id
+            FROM event
+            WHERE amount = :amount
+                AND payout_date BETWEEN :fromDate and :toDate
+                
+            """)
+            .param("amount", amount)
+            .param("fromDate", bookingDate.minusDays(2))
+            .param("toDate", bookingDate)
+            .query(PayoutMatch.class)
+            .list();
+    }
     
 }
