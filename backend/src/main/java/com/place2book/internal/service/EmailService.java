@@ -1,10 +1,12 @@
 package com.place2book.internal.service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import com.place2book.internal.common.exceptions.NotFoundException;
+import com.place2book.internal.dto.SendMailRequest;
 import com.place2book.internal.model.Case;
 import com.place2book.internal.model.CaseLog;
 import com.place2book.internal.model.CaseStatus;
@@ -40,6 +42,38 @@ public class EmailService {
         return "<case-%d.%s@place2book.dk>".formatted(caseId, UUID.randomUUID().toString());
     }
     
+    public List<Mail> getMails(Long id) {
+        return mailRepo.findMailThreadByCaseId(id);
+    }
+    
+    public Mail sendMail(Long caseId, SendMailRequest req) {
+        Mail m = new Mail();
+        m.setCaseId(caseId);
+        m.setSender(Place2BookEmail);
+        m.setRecipient(req.to());
+        m.setSubject(req.subject());
+        m.setBody(req.body());
+        m.setDirection(direction.OUTGOING);
+        m.setCreatedAt(LocalDateTime.now());
+
+        try {
+            MimeMessage msg = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(msg, false, "UTF-8");
+            helper.setTo(m.getRecipient());
+            helper.setFrom(m.getSender());
+            helper.setSubject(m.getSubject());
+            helper.setText(m.getBody());
+            msg.setHeader("Message-ID", generateMessageId(caseId));
+
+            mailSender.send(msg);
+            m.setMailStatus(status.SUCCESS);
+            return mailRepo.insert(m);
+        } catch (MailException | MessagingException e) {
+            m.setMailStatus(status.FAIL);
+            return mailRepo.insert(m);
+        }
+    }
+    
     private Mail buildBbanRequestMail(Case _case) {
         Mail mail = new Mail();
         // måske refactor så db ikke kaldes
@@ -63,7 +97,7 @@ public class EmailService {
             + "Med venlig hilsen\n"
             + "Kundeservice"
             );
-            mail.setCreatedAt(LocalDateTime.now());
+        mail.setCreatedAt(LocalDateTime.now());
         return mail;
     }
     
