@@ -19,20 +19,19 @@ import jakarta.validation.Valid;
 @RequestMapping("api/cases")
 class EmailController {
     private final EmailService mailService;
-    
+
     EmailController(EmailService mailService) {
         this.mailService = mailService;
     }
-    
+
     @PostMapping("/{caseId}/mails")
-    public Mail sendMail(@PathVariable Long caseId, 
-                                    @Valid @RequestBody
-                                    SendMailRequest req) {
+    public Mail sendMail(@PathVariable Long caseId,
+            @Valid @RequestBody SendMailRequest req) {
         return mailService.sendMail(caseId, req);
     }
-    
+
     @GetMapping("/{caseId}/mails")
-    public List<Mail> getMails(@PathVariable Long id) {
-        return mailService.getMails(id);
+    public List<Mail> getMails(@PathVariable Long caseId) {
+        return mailService.getMails(caseId);
     }
 }

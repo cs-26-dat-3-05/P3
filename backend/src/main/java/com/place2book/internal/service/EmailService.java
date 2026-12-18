@@ -29,23 +29,23 @@ import jakarta.mail.internet.MimeMessage;
 public class EmailService {
     @Value("${app.mail.from}")
     private String Place2BookEmail;
-    
+
     private final JavaMailSender mailSender;
     private final EmailRepository mailRepo;
-    
+
     EmailService(JavaMailSender mailSender, EmailRepository mailRepo) {
         this.mailSender = mailSender;
         this.mailRepo = mailRepo;
     }
-    
+
     private String generateMessageId(long caseId) {
         return "<case-%d.%s@place2book.dk>".formatted(caseId, UUID.randomUUID().toString());
     }
-    
-    public List<Mail> getMails(Long id) {
-        return mailRepo.findMailThreadByCaseId(id);
+
+    public List<Mail> getMails(Long caseId) {
+        return mailRepo.findMailThreadByCaseId(caseId);
     }
-    
+
     public Mail sendMail(Long caseId, SendMailRequest req) {
         Mail m = new Mail();
         m.setCaseId(caseId);
@@ -73,11 +73,12 @@ public class EmailService {
             return mailRepo.insert(m);
         }
     }
-    
+
     private Mail buildBbanRequestMail(Case _case) {
         Mail mail = new Mail();
         // måske refactor så db ikke kaldes
-        Organizer o = mailRepo.findOrganizerById(_case.getOrganizerId()).orElseThrow(() -> new NotFoundException("Organizer with id " + _case.getOrganizerId() + " not found"));
+        Organizer o = mailRepo.findOrganizerById(_case.getOrganizerId())
+                .orElseThrow(() -> new NotFoundException("Organizer with id " + _case.getOrganizerId() + " not found"));
         mail.setCaseId(_case.getId());
         mail.setMessageId(generateMessageId(_case.getId()));
         mail.setSender(Place2BookEmail);
@@ -85,32 +86,31 @@ public class EmailService {
         mail.setRecipient(o.getEmail());
         mail.setSubject("Manglende konto nummer");
         mail.setBody(
-            "Hej " + o.getName() + "\n\n"
-            + "Vi har forsøgt at overføre " + _case.getAmount() + " DKK "
-            + "til din bankkonto (" + _case.getRejectedRegistrationNumber()
-            + "-" + _case.getRejectedAccountNumber() + "), men overførslen "
-            + "er desværre blevet afvist af din bank.\n\n"
-            + "For at vi kan gennemføre overførslen, bedes du venligst "
-            + "opdatere dine kontooplysninger under din profil på vores hjemmeside.\n\n"
-            + "Når dine oplysninger er blevet opdateret, kan vi forsøge "
-            + "at gennemføre overførslen igen.\n\n"
-            + "Med venlig hilsen\n"
-            + "Kundeservice"
-            );
+                "Hej " + o.getName() + "\n\n"
+                        + "Vi har forsøgt at overføre " + _case.getAmount() + " DKK "
+                        + "til din bankkonto (" + _case.getRejectedRegistrationNumber()
+                        + "-" + _case.getRejectedAccountNumber() + "), men overførslen "
+                        + "er desværre blevet afvist af din bank.\n\n"
+                        + "For at vi kan gennemføre overførslen, bedes du venligst "
+                        + "opdatere dine kontooplysninger under din profil på vores hjemmeside.\n\n"
+                        + "Når dine oplysninger er blevet opdateret, kan vi forsøge "
+                        + "at gennemføre overførslen igen.\n\n"
+                        + "Med venlig hilsen\n"
+                        + "Kundeservice");
         mail.setCreatedAt(LocalDateTime.now());
         return mail;
     }
-    
+
     /*
-      builds mail to send, attempts to send mail, and saves in db
-    */
+     * builds mail to send, attempts to send mail, and saves in db
+     */
     public Mail requestBbanByMail(Case _case) {
         if (!caseHasCorrectStatus(_case)) {
             throw new RuntimeException("Illegal state for case id: " + _case.getId());
         }
-        
-        Mail mail = buildBbanRequestMail(_case);        
-        
+
+        Mail mail = buildBbanRequestMail(_case);
+
         try {
             MimeMessage msg = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(msg, false, "UTF-8");
@@ -119,7 +119,7 @@ public class EmailService {
             helper.setSubject(mail.getSubject());
             helper.setText(mail.getBody());
             msg.setHeader("Message-ID", mail.getMessageId());
-            
+
             mailSender.send(msg);
             mail.setMailStatus(status.SUCCESS);
             return mailRepo.insert(mail);
@@ -128,16 +128,16 @@ public class EmailService {
             return mailRepo.insert(mail);
         }
     }
-    
+
     private boolean caseHasCorrectStatus(Case _case) {
         return _case.getStatus() == CaseStatus.ORGANIZER_IDENTIFIED
-            || _case.getStatus() == CaseStatus.BANK_DETAILS_REQUESTED;
+                || _case.getStatus() == CaseStatus.BANK_DETAILS_REQUESTED;
     }
-    
+
     public boolean mailHasOpenCase(String email) {
         return mailRepo.mailHasOpenCase(email);
     }
-    
+
     public Optional<Long> findCaseIdByMail(String mail) {
         return mailRepo.findCaseIdByMail(mail);
     }
