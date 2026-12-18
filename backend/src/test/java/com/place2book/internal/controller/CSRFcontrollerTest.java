@@ -18,7 +18,7 @@ import static org.hamcrest.Matchers.not;
 
 
 
-@SpringBootTest 
+@SpringBootTest
 @AutoConfigureMockMvc 
 @ActiveProfiles("dev")
 public class CSRFcontrollerTest {

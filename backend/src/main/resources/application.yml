@@ -9,7 +9,7 @@ spring:
     problemdetails:
       enabled: true
   profiles:
-    active: prod
+    active: dev
   cloud:
    azure:
      active-directory: 

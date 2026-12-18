@@ -18,7 +18,7 @@ import static org.springframework.security.test.web.servlet.response.SecurityMoc
 import static org.hamcrest.Matchers.containsString;
 
 @AutoConfigureMockMvc 
-@SpringBootTest 
+@SpringBootTest
 @ActiveProfiles("dev")
 public class LogOutTests {
 
