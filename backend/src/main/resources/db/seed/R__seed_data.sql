@@ -7,10 +7,10 @@ INSERT INTO transactions(id, ulid, booking_date, amount, currency, remittance_te
     (2, '01M6F44A7A5N59T2XPX66T0HT9', '2026-10-16', 11.11, 'SEK', 'Udbetaling Place2Book den 16. oktober 2026', '2026-10-16 09:00:00'),
     (3, '01M6F47ZAHJBHRE24HW0M0QSP1', '2026-11-01', 6.76, 'DKK', 'Udbetaling Place2Book den 1. november 2026', '2026-11-01 09:00:00');
 
-INSERT INTO organizers(id, name, email, phone, registration_number, account_number) VALUES
-    ('1', 'Aalborg Jazz Festival', 'info@aalborgjazzfestival.dk', '12345678', '9070', '1234567890'),
-    ('2', 'Nordjysk Teaterforening', 'kontakt@nordjyskteaterforening.dk', '87654321', '5301', '0000123456'),
-    ('3', 'Musikhuset Vest', 'info@musikhusetvest.dk', '11223344', '2211', '4455667788');
+INSERT INTO organizers(id, name, email, contact, phone, registration_number, account_number) VALUES
+    ('1', 'Aalborg Jazz Festival', 'info@aalborgjazzfestival.dk', 'Mette', '12345678', '9070', '1234567890'),
+    ('2', 'Nordjysk Teaterforening', 'kontakt@nordjyskteaterforening.dk', 'Hans', '87654321', '5301', '0000123456'),
+    ('3', 'Musikhuset Vest', 'info@musikhusetvest.dk', 'Søren' ,'11223344', '2211', '4455667788');
 
 INSERT INTO User_Table(UserID, Name) VALUES
     (1, 'Anders'),

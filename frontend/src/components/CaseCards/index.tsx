@@ -97,7 +97,7 @@ function buildCards(
         {
           label: "KONTAKTPERSON",
           id: "contact",
-          value: organizerValue(EMPTY), // update to contact when backend is updated
+          value: organizerValue(organizer?.contact),
         },
         {
           label: "E-MAIL",

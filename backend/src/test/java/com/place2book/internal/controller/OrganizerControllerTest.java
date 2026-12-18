@@ -30,7 +30,7 @@ class OrganizerControllerTest {
     @Test
     void getOrganizer_returns200AndJson_whenOrganizerExists() throws Exception {
         OrganizerDto dto = new OrganizerDto(
-                42L, "Test Arrangør", "test@example.com", "12345678", "87654321",
+                42L, "Test Arrangør", "test@example.com", "12345678", "87654321","Hans",
                 List.of(new BankAccountDto(1L, "1234", "5678901234", true, true)),
                 List.of());
         when(organizerService.getOrganizer(42L)).thenReturn(dto);

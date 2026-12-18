@@ -1,6 +1,6 @@
 import { Navigate, useNavigate } from "react-router";
 import KpiCards from "../../components/KpiCard";
-import Sagsoversigt from "../../components/Sagsoversigt/Sagsoversigt";
+import Sagsoversigt from "../../components/Sagsoversigt/index";
 import { Heading } from "./style";
 import { useAuth } from "../../AuthContextProvider";
 
