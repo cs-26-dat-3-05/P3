@@ -42,6 +42,7 @@ public class OrganizerService {
                 organizer.getEmail(),
                 organizer.getPhone(),
                 organizer.getCvr(),
+                organizer.getContact(),
                 bankAccounts,
                 events);
     }

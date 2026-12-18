@@ -1,20 +1,17 @@
-import styled from "styled-components";
+import { Routes, Route } from "react-router";
 import Header from "./components/Header";
-import KpiCards from "./components/KpiCard/index";
-import Sagsoversigt from "./components/Sagsoversigt/Sagsoversigt";
-
-const Heading = styled.h1`
-  color: var(--primary-color);
-`;
+import CasePage from "./pages/CasePage";
+import { OverviewPage } from "./pages/OverviewPage";
 
 export default function App() {
   return (
     <>
       <Header />
       <main className="page">
-        <Heading>Aktive sager</Heading>
-        <KpiCards></KpiCards>
-        <Sagsoversigt></Sagsoversigt>
+        <Routes>
+          <Route path="/" element={<OverviewPage />} />
+          <Route path="/cases/:caseId" element={<CasePage />} />
+        </Routes>
       </main>
     </>
   );

@@ -67,13 +67,13 @@ public class P2BRepositoryIT {
     void returnEmptyWhenOnlyOneChildMatches() {
         // bank account is right, but event amount does not match
         Optional<Organizer> organizer = p2brepo.findOrganizerFromBankStatement(9070, 1234567890, new BigDecimal("100.00"));
-        assertThat(organizer.isEmpty());
+        assertThat(organizer.isEmpty()).isTrue();
     }
     
     @Test
     void returnEmptyOptionalNoChildMatches() {
         Optional<Organizer> organizer = p2brepo.findOrganizerFromBankStatement(-1, -1, new BigDecimal("-1"));
-        assertThat(organizer.isEmpty());
+        assertThat(organizer.isEmpty()).isTrue();
     }
 }
 
