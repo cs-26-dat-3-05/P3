@@ -23,6 +23,11 @@ spring:
   mail:
     host: ${SPRING_MAIL_HOST:localhost}
     port: ${SPRING_MAIL_PORT:1025}
+    base-url: ${MAILHOG_API_BASE_URL:http://mailhog:8025}
+    properties:
+      "[mail.smtp.connectiontimeout]": 5000
+      "[mail.smtp.timeout]": 3000
+      "[mail.smtp.writetimeout]": 5000
 
 # Place2Book's internal database (read-only user)
 place2book:
@@ -41,6 +46,9 @@ app:
   mail:
     from: ${APP_MAIL_FROM:no-reply@place2book.dk}
     test-recipient: ${APP_MAIL_TEST_RECIPIENT:test@example.com}
+  job:
+    mail-interval: ${APP_MAIL_INTERVAL:1 day}
+    cron: ${APP_CRON_JOB:*/10 * * * * *}
 
 management:
   endpoints:

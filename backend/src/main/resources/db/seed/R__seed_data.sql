@@ -22,7 +22,8 @@ INSERT INTO User_Table(UserID, Name) VALUES
 INSERT INTO cases(organizer_id, transaction_id, status, event_id, rejected_registration_number, rejected_account_number, amount, created_at, requires_action) VALUES
     ('1', 1, 'RETRANSFERRED', '1', '9070', '1234567890', 6767.67, '2026-10-01 09:00:00', false),
     ('2', 2, 'ORGANIZER_IDENTIFIED', '3', '5301', '0000123456', 11.11, '2026-10-17 09:00:00', true),
-    ('2', 3, 'REGISTERED', '4', '5301', '0000123456', 6.76, '2026-11-02 09:00:00', false);
+    ('2', 3, 'REGISTERED', '4', '5301', '0000123456', 6.76, '2026-11-02 09:00:00', false),
+    ('3', 3, 'ORGANIZER_IDENTIFIED', '2', '1111', '0000123456', 6.76, '2026-11-02 09:00:00', false);
 
 INSERT INTO case_log(case_id, status, performed_by, created_at) VALUES
     (1, 'REGISTERED', 'Anders', '2026-10-01 09:00:00'),

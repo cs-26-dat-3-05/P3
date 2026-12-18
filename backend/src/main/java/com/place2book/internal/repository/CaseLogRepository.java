@@ -7,7 +7,6 @@ import com.place2book.internal.model.CaseLog;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-
 @Repository
 public class CaseLogRepository {
     private static final String COLUMNS = "id, case_id, status, performed_by, created_at";
