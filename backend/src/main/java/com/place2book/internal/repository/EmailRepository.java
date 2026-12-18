@@ -94,7 +94,7 @@ public class EmailRepository {
             return jdbc.sql(
                 """
                 SELECT c.id FROM cases c
-                JOIN organizer o ON o.organizerid = c.organizer_id
+                JOIN organizers o ON o.id = c.organizer_id
                 WHERE o.email = :mail
                 """
                 )
