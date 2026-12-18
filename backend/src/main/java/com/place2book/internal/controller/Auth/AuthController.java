@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class AuthController {
     @GetMapping("/auth/controller")
     public ResponseEntity<String> getMethodName(Authentication authObject) {
-        System.out.println(authObject);
         if(authObject == null || !authObject.isAuthenticated()){
            return ResponseEntity.status(401).body("Not authenticated");
         }

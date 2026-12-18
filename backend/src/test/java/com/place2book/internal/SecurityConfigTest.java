@@ -34,7 +34,7 @@ class SecurityConfigTest {
     }
 
     @Nested
-    @SpringBootTest 
+    @SpringBootTest(properties = "spring.flyway.enabled=false") 
     @AutoConfigureMockMvc 
     @ActiveProfiles("dev")
     class DevProfile {
@@ -60,8 +60,8 @@ class SecurityConfigTest {
     } 
 
     @Nested 
-    @WebMvcTest(CaseController.class)  
-    @Import(SecurityConfig.class)
+    @SpringBootTest(properties = "spring.flyway.enabled=false") 
+    @AutoConfigureMockMvc 
     @ActiveProfiles("prod")
     class DefaultProfile {
         @Autowired MockMvc mvc;

@@ -94,13 +94,16 @@ public class SecurityConfig {
     @Bean 
     @Profile("prod")
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
-        http
+        http.with(SecurityConfigurer, Customizer.withDefaults())
+            .oauth2Login(oauth2 -> oauth2
+                .defaultSuccessUrl("http://localhost:5173/dashboard", true)
+                .failureUrl("http://localhost:5173"))
             .authorizeHttpRequests((requests) -> requests
                 .requestMatchers(HEALTH).permitAll()
                 .requestMatchers(SWAGGER).permitAll()
+                .requestMatchers("/auth/controller").permitAll()
                 .anyRequest().authenticated()
-            )
-            .formLogin(Customizer.withDefaults());
+            );
         return http.build();
     }
 }

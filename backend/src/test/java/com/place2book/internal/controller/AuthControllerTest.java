@@ -12,7 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
 
-@SpringBootTest 
+@SpringBootTest(properties = "spring.flyway.enabled=false")
 @AutoConfigureMockMvc 
 public class AuthControllerTest {
 
