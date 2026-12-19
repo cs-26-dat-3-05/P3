@@ -1,6 +1,7 @@
-# Default configuration. Every value can be overridden with an environment
-# variable (e.g. SPRING_DATASOURCE_URL), which is how Docker Compose and a
-# later production setup configure the backend.
+# Default configuration, used as is in production (the prod profile). Every
+# value can be overridden with an environment variable (e.g.
+# SPRING_DATASOURCE_URL), which is how Docker Compose and a later production
+# setup configure the backend.
 
 spring:
   application:
@@ -9,17 +10,17 @@ spring:
     problemdetails:
       enabled: true
   profiles:
-    active: dev
+    default: prod
   cloud:
-   azure:
-     active-directory: 
-       enabled: true
-       application-type: web_application
-       profile:
-         tenant-id: ${AZURE_TENANT_ID}
-       credential:
-         client-id: ${AZURE_CLIENT_ID}
-         client-secret: ${AZURE_CLIENT_SECRET}
+    azure:
+      active-directory:
+        enabled: true
+        application-type: web_application
+        profile:
+          tenant-id: ${AZURE_TENANT_ID}
+        credential:
+          client-id: ${AZURE_CLIENT_ID}
+          client-secret: ${AZURE_CLIENT_SECRET}
 
   # The system's own database
   datasource:
