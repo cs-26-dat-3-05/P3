@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -23,18 +24,21 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 
 
-@WebMvcTest(CaseController.class)
+// The whole app with the real security setup, so the logged in SSO user reaches the controller
+@SpringBootTest
+@AutoConfigureMockMvc
 @ActiveProfiles("dev")
 class CaseControllerTest {
+    @MockitoBean ClientRegistrationRepository clientRegistrationRepository;
 
     @Autowired
     MockMvc mvc;
@@ -96,26 +100,51 @@ class CaseControllerTest {
     }
 
     @Test
-    void changeStatus() throws Exception {
-        when(caseService.changeStatus(1, CaseStatus.BANK_DETAILS_REQUESTED, "Anders"))
+    void changeStatusAsLoggedInUser() throws Exception {
+        when(caseService.changeStatus(1, CaseStatus.BANK_DETAILS_REQUESTED, "Anders And"))
             .thenReturn(caseWith(1, CaseStatus.BANK_DETAILS_REQUESTED));
 
         mvc.perform(patch("/api/cases/1/status")
+                .with(oidcLogin().idToken(token -> token.claim("name", "Anders And")))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"status": "BANK_DETAILS_REQUESTED", "performedBy": "Anders"}
+                        {"status": "BANK_DETAILS_REQUESTED"}
                         """))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("BANK_DETAILS_REQUESTED"));
     }
 
     @Test
-    void changeStatusWithoutStatusIsBadRequest() throws Exception {
+    void changeStatusIgnoresPerformedByInTheBody() throws Exception {
+        mvc.perform(patch("/api/cases/1/status")
+                .with(oidcLogin().idToken(token -> token.claim("name", "Anders And")))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"status": "BANK_DETAILS_REQUESTED", "performedBy": "Someone else"}
+                        """))
+            .andExpect(status().isOk());
+
+        verify(caseService).changeStatus(1, CaseStatus.BANK_DETAILS_REQUESTED, "Anders And");
+    }
+
+    @Test
+    void changeStatusWhenNotLoggedInIsUnauthorized() throws Exception {
         mvc.perform(patch("/api/cases/1/status")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"performedBy": "Anders"}
+                        {"status": "BANK_DETAILS_REQUESTED"}
                         """))
+            .andExpect(status().isUnauthorized());
+
+        verify(caseService, never()).changeStatus(anyLong(), any(), any());
+    }
+
+    @Test
+    void changeStatusWithoutStatusIsBadRequest() throws Exception {
+        mvc.perform(patch("/api/cases/1/status")
+                .with(oidcLogin())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errors.status").exists());
 
@@ -125,6 +154,7 @@ class CaseControllerTest {
     @Test
     void changeStatusWithUnknownStatusIsBadRequest() throws Exception {
         mvc.perform(patch("/api/cases/1/status")
+                .with(oidcLogin())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"status": "NOT_A_STATUS"}
@@ -134,10 +164,11 @@ class CaseControllerTest {
 
     @Test
     void changeStatusOfUnknownCaseIsNotFound() throws Exception {
-        when(caseService.changeStatus(42, CaseStatus.RETRANSFERRED, null))
+        when(caseService.changeStatus(42, CaseStatus.RETRANSFERRED, "Anders And"))
             .thenThrow(new NotFoundException("Case with id 42 not found"));
 
         mvc.perform(patch("/api/cases/42/status")
+                .with(oidcLogin().idToken(token -> token.claim("name", "Anders And")))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"status": "RETRANSFERRED"}

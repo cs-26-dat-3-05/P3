@@ -6,6 +6,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -62,18 +63,46 @@ class NoteControllerTest {
     }
 
     @Test
-    void createNoteAsTestUser() throws Exception {
-        when(noteService.create(1, "Ringet til arrangøren", "TESTUSER"))
-            .thenReturn(new Note(3L, 1L, "Ringet til arrangøren", "TESTUSER", null));
+    void createNoteAsLoggedInUser() throws Exception {
+        when(noteService.create(1, "Ringet til arrangøren", "Anders And"))
+            .thenReturn(new Note(3L, 1L, "Ringet til arrangøren", "Anders And", null));
 
         mvc.perform(post("/api/cases/1/notes")
+                .with(oidcLogin().idToken(token -> token
+                        .claim("name", "Anders And")
+                        .claim("preferred_username", "anders@place2book.dk")))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"text": "Ringet til arrangøren"}
                         """))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.id").value(3))
-            .andExpect(jsonPath("$.createdBy").value("TESTUSER"));
+            .andExpect(jsonPath("$.createdBy").value("Anders And"));
+    }
+
+    @Test
+    void createNoteUsesLoginWhenUserHasNoDisplayName() throws Exception {
+        mvc.perform(post("/api/cases/1/notes")
+                .with(oidcLogin().idToken(token -> token.claim("preferred_username", "anders@place2book.dk")))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"text": "Hej"}
+                        """))
+            .andExpect(status().isCreated());
+
+        verify(noteService).create(1, "Hej", "anders@place2book.dk");
+    }
+
+    @Test
+    void createNoteWhenNotLoggedInIsUnauthorized() throws Exception {
+        mvc.perform(post("/api/cases/1/notes")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"text": "Hej"}
+                        """))
+            .andExpect(status().isUnauthorized());
+
+        verify(noteService, never()).create(anyLong(), any(), any());
     }
 
     @Test
@@ -102,10 +131,11 @@ class NoteControllerTest {
 
     @Test
     void createNoteOnUnknownCaseIsNotFound() throws Exception {
-        when(noteService.create(42, "Hej", "TESTUSER"))
+        when(noteService.create(42, "Hej", "Anders And"))
             .thenThrow(new NotFoundException("Case with id 42 not found"));
 
         mvc.perform(post("/api/cases/42/notes")
+                .with(oidcLogin().idToken(token -> token.claim("name", "Anders And")))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"text": "Hej"}

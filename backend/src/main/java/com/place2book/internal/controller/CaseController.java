@@ -2,6 +2,7 @@ package com.place2book.internal.controller;
 
 import java.util.List;
 
+import com.place2book.internal.controller.Auth.CurrentUser;
 import com.place2book.internal.dto.ChangeStatusRequest;
 import com.place2book.internal.model.Case;
 import com.place2book.internal.model.CaseLog;
@@ -9,6 +10,8 @@ import com.place2book.internal.model.CaseStatus;
 import com.place2book.internal.service.CaseService;
 
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -58,14 +61,17 @@ public class CaseController {
     }
 
     @PatchMapping("/{id}/status")
-    @Operation(summary = "Change the status of a case", description = "Writes the change to the history of the case.")
+    @Operation(summary = "Change the status of a case", description = "Writes the change to the history of the case, performed by the user who is logged in with SSO.")
     @ApiResponse(responseCode = "200", description = "The updated case")
     @ApiResponse(responseCode = "400", description = "Missing or unknown status",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "401", description = "Not logged in",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "404", description = "Case not found",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    public Case changeStatus(@PathVariable long id, @Valid @RequestBody ChangeStatusRequest request) {
-        return caseService.changeStatus(id, request.status(), request.performedBy());
+    public Case changeStatus(@PathVariable long id, @Valid @RequestBody ChangeStatusRequest request,
+            @AuthenticationPrincipal OidcUser user) {
+        return caseService.changeStatus(id, request.status(), CurrentUser.name(user));
     }
 
     @GetMapping("/{id}/history")
