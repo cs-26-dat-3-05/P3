@@ -34,9 +34,6 @@ import {
 
 type TabKey = "sagsoversigt" | "email";
 
-// update til bruger fra sso
-const PERFORMED_BY = "TESTUSER";
-
 const STATUSES_BEFORE_BANK_DETAILS: Case["status"][] = [
   "REGISTERED",
   "ORGANIZER_IDENTIFIED",
@@ -193,7 +190,7 @@ export default function CasePage() {
         }
 
         updateStatus.mutate(
-          { status: "BANK_DETAILS_RECEIVED", performedBy: PERFORMED_BY },
+          { status: "BANK_DETAILS_RECEIVED" },
           { onSuccess: () => setEditing(false) },
         );
       },
