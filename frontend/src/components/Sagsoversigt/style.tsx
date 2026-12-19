@@ -139,6 +139,19 @@ export const CaseName = styled.div`
   }
 `;
 
+export const StatusCell = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+`;
+export const ActionNote = styled.span`
+  color: #777;
+  font-size: 9px;
+  font-weight: bold;
+  text-transform: uppercase;
+  padding-left: 12px;
+`;
 export const Status = styled.span`
   display: inline-block;
   max-width: 100%;
