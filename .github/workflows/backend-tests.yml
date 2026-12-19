@@ -12,6 +12,21 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    services:
+      # Our database from application.yml
+      db:
+        image: postgres:18
+        env:
+          POSTGRES_DB: p3_project
+          POSTGRES_USER: p3_project
+          POSTGRES_PASSWORD: p3_project
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U p3_project -d p3_project"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v5
 
@@ -24,7 +39,13 @@ jobs:
           cache-dependency-path: backend/pom.xml
 
       - name: Run tests
+        env: 
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
         run: mvn -B test
+
+
 
   integration-test:
     name: integration-test

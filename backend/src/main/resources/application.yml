@@ -8,6 +8,18 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  profiles:
+    active: dev
+  cloud:
+   azure:
+     active-directory: 
+       enabled: true
+       application-type: web_application
+       profile:
+         tenant-id: ${AZURE_TENANT_ID}
+       credential:
+         client-id: ${AZURE_CLIENT_ID}
+         client-secret: ${AZURE_CLIENT_SECRET}
 
   # The system's own database
   datasource:

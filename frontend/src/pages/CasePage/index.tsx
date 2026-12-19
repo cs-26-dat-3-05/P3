@@ -213,7 +213,7 @@ export default function CasePage() {
 
   return (
     <>
-      <BackLink to="/">← Tilbage til oversigt</BackLink>
+      <BackLink to="/dashboard">← Tilbage til oversigt</BackLink>
 
       <PageHeader>
         <div>

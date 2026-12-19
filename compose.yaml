@@ -65,6 +65,9 @@ services:
       SPRING_MAIL_HOST: mailhog
       SPRING_MAIL_PORT: 1025
       DANSKE_BANK_TRANSACTIONS_BASE_URL: ${DANSKE_BANK_TRANSACTIONS_BASE_URL:-https://mock-api.danskebank.com/mock/sandbox/1.6.0/account-transaction-and-balance-api/v1/account-transaction-service}
+      AZURE_TENANT_ID: ${AZURE_TENANT_ID}
+      AZURE_CLIENT_ID: ${AZURE_CLIENT_ID}
+      AZURE_CLIENT_SECRET: ${AZURE_CLIENT_SECRET}
     ports:
       - "8080:8080"
     depends_on:
