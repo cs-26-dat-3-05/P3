@@ -17,16 +17,10 @@ export default function AuthContextProvider({ children }: { children: ReactNode}
             });
             if(response.status == 200){
                 setisAuthenticated(true)
-                console.log("Auth status:", response.status);
-                console.log("URL:", response.url);
-                console.log("Body:", await response.text());
                 return true;
             }
             else{
                 setisAuthenticated(false)
-                console.log("Auth status:", response.status);
-                console.log("URL:", response.url);
-                console.log("Body:", await response.text());
                 return false
             }
         }
