@@ -1,0 +1,260 @@
+{
+  "transactions": [
+    {
+      "transactionId": "3B7E50C1A94D2F68E1B03A7C5D92F4861E0A7B3C95D2486F1A0E7C3B59D8A426",
+      "enrichedTransaction": true,
+      "entryReference": "2026-09-17T08:42:31.512734Z",
+      "batchIndicator": false,
+      "references": {
+        "accountServicerReference": "5E19A0B72C4D83F6",
+        "instructionId": "EndToEndId11111111708213PI00",
+        "endToEndId": "EndToEndId11111111108213PI0000"
+      },
+      "bookingDate": "2026-09-18",
+      "valueDate": "2026-09-18",
+      "transactionAmount": {
+        "currency": "SEK",
+        "amount": "2.35"
+      },
+      "amountDetails": {
+        "instructedAmount": {
+          "currency": "SEK",
+          "amount": "2.35"
+        }
+      },
+      "creditor": {
+        "name": "Creditor",
+        "postalAddress": {
+          "postCode": "60223",
+          "townName": "NORRKÖPING",
+          "country": "SE",
+          "addressLines": [
+            "Gatan 6"
+          ]
+        }
+      },
+      "creditorAccount": {
+        "iban": "SE7212000000012201234567"
+      },
+      "creditorAgent": {
+        "financialInstitutionId": {
+          "bicfi": "DABASESX",
+          "clearingSystemMemberId": "1220"
+        }
+      },
+      "debtor": {
+        "name": "Debtor",
+        "postalAddress": {
+          "country": "SE",
+          "addressLines": [
+            "GÅNGEN 33",
+            "60208 NORRKÖPING"
+          ]
+        }
+      },
+      "debtorAccount": {
+        "iban": "SE7212000000012200111878"
+      },
+      "debtorAgent": {
+        "financialInstitutionId": {
+          "bicfi": "DABASESX",
+          "clearingSystemMemberId": "1220"
+        }
+      },
+      "remittanceInformationStructured": [
+        {
+          "referredDocumentAmount": {
+            "remittedAmount": {
+              "amount": "5625.00",
+              "currency": "SEK"
+            }
+          },
+          "creditorReferenceInformation": {
+            "reference": "4444444"
+          }
+        }
+      ],
+      "additionalTransactionInformation": "Bankgiro 1111111 \\n DANSKE BK,STO",
+      "bankTransactionCode": "PMNT-RCDT-DMCT",
+      "balanceAfterTransaction": {
+        "balanceAmount": {
+          "currency": "SEK",
+          "amount": "-4127365820.64"
+        },
+        "balanceType": "interimBooked"
+      },
+      "links": {
+        "aspspParameters": {
+          "href": "01N4T8KQWZ6R3HDMV5B2YJ9FXE"
+        }
+      }
+    },
+    {
+      "transactionId": "6E08B3D5F1A7942C60E8B5D3F1A79C42E0B6D85A3F17C924B0E5D8A6F3C1B794",
+      "enrichedTransaction": true,
+      "entryReference": "2026-09-16T14:05:52.701846Z",
+      "batchIndicator": false,
+      "references": {
+        "accountServicerReference": "2A74C9E5B13F08D6",
+        "instructionId": "UXC26091608215PI00001I00001",
+        "endToEndId": "EndToEndId"
+      },
+      "bookingDate": "2026-09-18",
+      "valueDate": "2026-09-18",
+      "transactionAmount": {
+        "currency": "SEK",
+        "amount": "-2.35"
+      },
+      "amountDetails": {
+        "instructedAmount": {
+          "currency": "SEK",
+          "amount": "-2.35"
+        }
+      },
+      "creditor": {
+        "name": "Creditor"
+      },
+      "creditorAccount": {
+        "proxy": {
+          "proxyAccountIdentification": {
+            "typeCode": "MBNO",
+            "identification": "0000000000"
+          }
+        }
+      },
+      "creditorAgent": {
+        "financialInstitutionId": {
+          "bicfi": "DABASESX"
+        }
+      },
+      "ultimateCreditor": {
+        "name": "Ultimate Creditor"
+      },
+      "debtor": {
+        "name": "Debtor"
+      },
+      "debtorAccount": {
+        "proxy": {
+          "proxyAccountIdentification": {
+            "typeCode": "MBNO",
+            "identification": "11111111111"
+          }
+        }
+      },
+      "debtorAgent": {
+        "financialInstitutionId": {
+          "bicfi": "DABASESX"
+        }
+      },
+      "additionalTransactionInformation": "Swish 0000000000 från Debtor \\n DANSKE BK,STO",
+      "bankTransactionCode": "PMNT-RCDT-ATXN",
+      "balanceAfterTransaction": {
+        "balanceAmount": {
+          "currency": "SEK",
+          "amount": "-4127365822.99"
+        },
+        "balanceType": "interimBooked"
+      },
+      "links": {
+        "aspspParameters": {
+          "href": "01M6DNAAJBHW1H92AZBTY4QZFR"
+        }
+      }
+    },
+    {
+      "transactionId": "A5D17F3B90E64C28A1D7F5B3E09C4682D1A7F53B0E94C682A5D1F7B30E9C4628",
+      "enrichedTransaction": true,
+      "entryReference": "2026-09-05T06:22:47.318905Z",
+      "batchIndicator": false,
+      "references": {
+        "accountServicerReference": "1600003917"
+      },
+      "bookingDate": "2026-09-18",
+      "valueDate": "2026-09-18",
+      "transactionAmount": {
+        "currency": "SEK",
+        "amount": "-5416.72"
+      },
+      "additionalTransactionInformation": "Fees according to advice",
+      "bankTransactionCode": "PMNT-ICCN-CHRG",
+      "balanceAfterTransaction": {
+        "balanceAmount": {
+          "currency": "SEK",
+          "amount": "-4127371239.71"
+        },
+        "balanceType": "interimBooked"
+      },
+      "links": {
+        "aspspParameters": {
+          "href": "01N3Q6WBZH4D8SXKM2P9RC5TJY"
+        }
+      }
+    },
+    {
+      "transactionId": "1111111111116FD7AF14DC03775325135BC43DDE8416D4009F9033BE57D97",
+      "enrichedTransaction": true,
+      "entryReference": "2026-11-01T23:38:46.869341Z",
+      "batchIndicator": false,
+      "references": {
+        "accountServicerReference": "1116606890",
+        "instructionId": "111114",
+        "endToEndId": "EndtoEndId"
+      },
+      "bookingDate": "2026-09-18",
+      "valueDate": "2026-09-18",
+      "transactionAmount": {
+        "currency": "SEK",
+        "amount": "-3272.00"
+      },
+      "amountDetails": {
+        "instructedAmount": {
+          "currency": "SEK",
+          "amount": "-3272.00"
+        }
+      },
+      "creditorAccount": {
+        "bban": "0000111111"
+      },
+      "creditorAgent": {
+        "financialInstitutionId": {
+          "clearingSystemMemberId": "9900"
+        }
+      },
+      "debtor": {
+        "name": "Debtor",
+        "postalAddress": {
+          "postCode": "60223",
+          "townName": "Norrköping",
+          "country": "SE",
+          "addressLines": [
+            "Gatan 6"
+          ]
+        }
+      },
+      "debtorAccount": {
+        "iban": "SE3512000000012200174365"
+      },
+      "remittanceInformationStructured": [
+        {
+          "creditorReferenceInformation": {
+            "reference": "140/000"
+          }
+        }
+      ],
+      "additionalTransactionInformation": "DBT.140000",
+      "bankTransactionCode": "PMNT-ICDT-DMCT",
+      "balanceAfterTransaction": {
+        "balanceAmount": {
+          "currency": "SEK",
+          "amount": "-4127374511.71"
+        },
+        "balanceType": "interimBooked"
+      },
+      "links": {
+        "aspspParameters": {
+          "href": "01M6CQNR8G5ABV59RQ44SC3ATZ"
+        }
+      }
+    }
+  ]
+}

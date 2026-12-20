@@ -8,10 +8,13 @@ import com.place2book.internal.model.Transaction;
 
 import com.place2book.internal.repository.BankStatementRepository;
 import com.place2book.internal.repository.P2BRepository;
+import com.place2book.internal.model.BankAccount;
 import com.place2book.internal.model.Case;
 import com.place2book.internal.model.CaseStatus;
 
 import org.springframework.transaction.annotation.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -19,6 +22,8 @@ public class BankStatementService{
     private final BankStatementRepository bankStatementRepository;
     private final P2BRepository p2bRepository;
     private final CaseService caseService;
+    
+    private static final Logger log = LoggerFactory.getLogger(BankStatementService.class);
 
     public BankStatementService(BankStatementRepository bank, P2BRepository p2b, CaseService caseS){
         this.bankStatementRepository = bank;
@@ -41,6 +46,7 @@ public class BankStatementService{
                 }
                 // Ok if none of the fail checks passed lets add it to the record
                 newTransactions.add(tx);
+                log.debug("Transaction does not yet exist in system, will be processed further:", tx.toString());
             }
                  // If the list of transactio we looped through, theres no bank statement to link to
                 if(newTransactions.isEmpty()){
@@ -55,12 +61,10 @@ public class BankStatementService{
 
                         List<PayoutMatch> matches = p2bRepository.findPayoutMatches(
                             dto.amount(), dto.bookingDate());
-
+                        log.debug("found {} matches for case {}", matches.size(), dto.toString());
                         
                         Case newCase = new Case();
                         newCase.setTransactionId(transactionId);
-                        newCase.setRejectedRegistrationNumber(dto.registrationNumber());
-                        newCase.setRejectedAccountNumber(dto.accountNumber());
                         newCase.setAmount(dto.amount());
 
                         boolean organizerFound = matches.size() == 1;
@@ -68,6 +72,11 @@ public class BankStatementService{
                             PayoutMatch match = matches.get(0);
                             newCase.setOrganizerId(String.valueOf(match.organizerId()));
                             newCase.setEventId(String.valueOf(match.eventId()));
+                            
+                            BankAccount account = p2bRepository.findBankAccountsByOrganizerId(match.organizerId()).get(0);
+                            log.debug("account number: {}", account.getAccMain());
+                            newCase.setRejectedRegistrationNumber(account.getAccPrefix());
+                            newCase.setRejectedAccountNumber(account.getAccMain());
                         } else {
                             newCase.setRequiresAction(true);
                         }

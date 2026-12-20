@@ -1,11 +1,15 @@
 package com.place2book.internal.client;
+
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
 import java.nio.charset.StandardCharsets;
 import org.springframework.core.io.ClassPathResource;
 import java.io.IOException;
+
 import tools.jackson.databind.ObjectMapper;
 
 import com.place2book.internal.dto.DanskeBankTransactionsAPI.TransactionResponse;
@@ -14,6 +18,9 @@ import com.place2book.internal.dto.DanskeBankTransactionsAPI.TransactionResponse
 public class DanskeBankClient {
     private final RestClient restClient;
     private final String mockFile;
+    
+    private static final Logger log = LoggerFactory.getLogger(DanskeBankClient.class);
+    
    /*  
     *   The dependency "spring-boot-starter-restclient" enables autoconfiguration of a RestClient.Builder bean.
     *   When the class is instantiated, the bean is injected through dependency injection
@@ -41,8 +48,10 @@ public class DanskeBankClient {
     public TransactionResponse ReturnedTransactions() throws IOException{
         if(!mockFile.isBlank()){
             String json = new ClassPathResource(mockFile).getContentAsString(StandardCharsets.UTF_8);
+            log.debug(json);
             return new ObjectMapper().readValue(json, TransactionResponse.class);
         }
+        log.info("No returned transactions identified");
         return this.restClient.get().retrieve().body(TransactionResponse.class);
     }
 }

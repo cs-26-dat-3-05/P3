@@ -136,8 +136,9 @@ class BankStatementServiceTest {
             new BigDecimal("155.00"),
             "DKK",
             "Retur af test udbetaling",
-            code,
-            "8471",
-            "1234567890");
+            code
+            // "8471",
+            // "1234567890"
+        );
 }
 }

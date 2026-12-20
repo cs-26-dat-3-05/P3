@@ -1,0 +1,63 @@
+{
+    "transactionId": "DE334906837C64D75CBCFE21A7366514B42383542BB6E36E4DCF6A3888FB9145",
+    "enrichedTransaction": true,
+    "entryReference": "2026-12-02T09:14:37.218406Z",
+    "batchIndicator": false,
+    "references": {
+        "accountServicerReference": "7C41E9A02B5D3F68",
+        "instructionId": "P2B-PAYOUT-000001",
+        "endToEndId": "P2B-EVENT-1-PAYOUT"
+    },
+    "bookingDate": "2026-12-02",
+    "valueDate": "2026-12-02",
+    "transactionAmount": {
+        "currency": "DKK",
+        "amount": "55555.55"
+    },
+    "amountDetails": {
+        "instructedAmount": {
+            "currency": "DKK",
+            "amount": "55555.55"
+        }
+    },
+    "creditor": {
+        "name": "Place2Book ApS",
+        "postalAddress": {
+            "streetName": "Hovedgaden 1",
+            "postCode": "9000",
+            "townName": "AALBORG",
+            "country": "DK",
+            "addressLines": ["Hovedgaden 1", "9000 AALBORG"]
+        }
+    },
+    "creditorAccount": {
+        "iban": "DK7830000001000012",
+        "bban": "30000001000012"
+    },
+    "creditorAgent": {
+        "financialInstitutionId": {
+            "bicfi": "DABADKKK",
+            "clearingSystemMemberId": "3000"
+        }
+    },
+    "debtor": {
+        "name": "Ved ikke hvem debtor er? kan være p2b eller overførselsservice"
+    },
+    "remittanceInformationUnstructured": [
+        "Returneret overførsel"
+    ],
+    "additionalTransactionInformation": "Overførselsservice retur",
+    "bankTransactionCode": "PMNT-RCDT-RRTN",
+    "balanceAfterTransaction": {
+        "balanceAmount": {
+            "currency": "DKK",
+            "amount": "1254367.89"
+        },
+        "balanceType": "interimBooked"
+    },
+    "links": {
+        "aspspParameters": {
+            "href": "01MB2K7Q4N8VXR3TZ6HD9WCE5P"
+        }
+    }
+}
