@@ -44,9 +44,9 @@ export interface UpdateCaseDetails {
   phone: string;
 }
 
+/** Who made the change is set by the backend from the logged in user */
 export interface UpdateCaseStatus {
   status: Case["status"];
-  performedBy: string;
 }
 
 export type MailDirection = "OUTGOING" | "INCOMING";

@@ -2,12 +2,15 @@ package com.place2book.internal.controller;
 
 import java.util.List;
 
+import com.place2book.internal.controller.Auth.CurrentUser;
 import com.place2book.internal.dto.CreateNoteRequest;
 import com.place2book.internal.model.Note;
 import com.place2book.internal.service.NoteService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,12 +31,6 @@ import jakarta.validation.Valid;
 @RequestMapping("/api")
 @Tag(name = "Note", description = "Internal notes on cases")
 public class NoteController {
-    /**
-     * TODO: Ændre til SSO user når det er konfigureret
-     */
-
-    static final String CURRENT_USER = "TESTUSER";
-
     private final NoteService noteService;
 
     NoteController(NoteService noteService) {
@@ -52,14 +49,17 @@ public class NoteController {
     @PostMapping("/cases/{caseId}/notes")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Add a note to a case",
-            description = "TODO: The note is created by user \"TESTUSER\" until SSO login is added.")
+            description = "The note is created by the user who is logged in with SSO.")
     @ApiResponse(responseCode = "201", description = "The created note")
     @ApiResponse(responseCode = "400", description = "Missing, blank or too long text",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "401", description = "Not logged in",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "404", description = "Case not found",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    public Note create(@PathVariable long caseId, @Valid @RequestBody CreateNoteRequest request) {
-        return noteService.create(caseId, request.text(), CURRENT_USER);
+    public Note create(@PathVariable long caseId, @Valid @RequestBody CreateNoteRequest request,
+            @AuthenticationPrincipal OidcUser user) {
+        return noteService.create(caseId, request.text(), CurrentUser.name(user));
     }
 
     @DeleteMapping("/notes/{id}")
