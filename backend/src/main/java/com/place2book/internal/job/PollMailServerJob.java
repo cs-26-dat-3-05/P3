@@ -7,6 +7,8 @@ import com.place2book.internal.client.MailHogClient;
 import com.place2book.internal.model.Mail;
 import com.place2book.internal.repository.EmailRepository;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +16,8 @@ import org.springframework.stereotype.Component;
 public class PollMailServerJob {
     private final MailHogClient mhClient;
     private final EmailRepository mailRepo;
+    
+    private static final Logger log = LoggerFactory.getLogger(PollMailServerJob.class);
     
     PollMailServerJob(MailHogClient mhClient, EmailRepository mailRepo) {
         this.mhClient = mhClient;
@@ -23,10 +27,21 @@ public class PollMailServerJob {
     @Scheduled(fixedRate = 5000)
     void run() {
         List<Mail> mails = new ArrayList<>();
-        mhClient.fetchMails(mails);
+        try {
+            mhClient.fetchMails(mails);
+        } catch (Exception e) {
+            log.warn("Could not fetch mails from MailHog: {}", e.getMessage());
+            return;
+        }
         for (Mail mail : mails) {
-            mailRepo.insert(mail);
-            mhClient.deleteMail(mail.getMailHogId());
+            try {
+                if (mail.getMessageId() == null || !mailRepo.existsByMessageId(mail.getMessageId())) {
+                    mailRepo.insert(mail);
+                }
+                mhClient.deleteMail(mail.getMailHogId());
+            } catch (Exception e) {
+                log.error("Could not save incoming mail {}", mail.getMailHogId(), e);
+            }
         }
     }
 }

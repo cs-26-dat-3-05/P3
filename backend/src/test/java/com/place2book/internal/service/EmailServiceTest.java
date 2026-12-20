@@ -1,10 +1,12 @@
 package com.place2book.internal.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -13,6 +15,8 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 import com.place2book.internal.client.Place2BookClient;
+import com.place2book.internal.common.exceptions.NotFoundException;
+import com.place2book.internal.dto.SendMailRequest;
 import com.place2book.internal.model.Case;
 import com.place2book.internal.model.Mail;
 import com.place2book.internal.model.CaseStatus;
@@ -22,6 +26,7 @@ import com.place2book.internal.repository.EmailRepository;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -39,6 +44,7 @@ import jakarta.mail.internet.MimeMessage;
 class EmailServiceTest {
     @Mock JavaMailSender mailSender;
     @Mock EmailRepository mailRepo;
+    @Mock CaseService caseService;
     
     @InjectMocks
     EmailService mailService;
@@ -121,5 +127,34 @@ class EmailServiceTest {
         verify(mailRepo).insert(argThat((Mail mail) -> {
                     return mail.getMailStatus() == status.FAIL;
                 }));
+    }
+    
+    @Test
+    void sendMail_savesTheMessageIdItSends() throws Exception {
+        when(mailSender.createMimeMessage()).thenReturn((new MimeMessage((Session) null)));
+        ReflectionTestUtils.setField(mailService, "Place2BookEmail", "no-reply@place2book.dk");
+        
+        mailService.sendMail(1L, new SendMailRequest("anton@aau.dk", "Emne", "Tekst"));
+        
+        ArgumentCaptor<MimeMessage> sent = ArgumentCaptor.forClass(MimeMessage.class);
+        ArgumentCaptor<Mail> saved = ArgumentCaptor.forClass(Mail.class);
+        verify(mailSender).send(sent.capture());
+        verify(mailRepo).insert(saved.capture());
+        
+        // the Message-ID header of the sent mail is the one saved in the db, so replies can be matched
+        String header = sent.getValue().getHeader("Message-ID")[0];
+        assertTrue(header.startsWith("<case-1."));
+        assertEquals(header, saved.getValue().getMessageId());
+    }
+    
+    @Test
+    void sendMail_throwsNotFound_andSendsNothing_whenCaseDoesNotExist() {
+        when(caseService.findById(99L)).thenThrow(new NotFoundException("Case with id 99 not found"));
+        
+        assertThrows(NotFoundException.class, () ->
+            mailService.sendMail(99L, new SendMailRequest("anton@aau.dk", "Emne", "Tekst")));
+        
+        verify(mailSender, never()).send(any(MimeMessage.class));
+        verify(mailRepo, never()).insert(any());
     }
 }

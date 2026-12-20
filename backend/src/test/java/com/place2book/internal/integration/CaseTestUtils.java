@@ -53,8 +53,8 @@ class CaseTestUtils {
         m.setMailStatus(status);
         m.setDirection(direction.OUTGOING);
         Mail inserted = mailRepo.insert(m);
-        jdbc.sql("UPDATE mails SET sent_at = :sent_at WHERE (id = :id)")
-            .param("sent_at", time)
+        jdbc.sql("UPDATE mails SET sent_at = :time, created_at = :time WHERE (id = :id)")
+            .param("time", time)
             .param("id", inserted.getId())
             .update();
         return inserted;

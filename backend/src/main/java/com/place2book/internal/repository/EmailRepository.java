@@ -14,7 +14,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class EmailRepository {
     @Value("${app.job.mail-interval}")
-    private String mailInterval; // the interval describing how often BBAN request mails are retried
+    private String mailInterval;
+    @Value("${app.job.mail-retry-interval}")
+    private String mailRetryInterval; 
     private final JdbcClient jdbc;
     
     EmailRepository(JdbcClient jdbc) {
@@ -42,7 +44,8 @@ public class EmailRepository {
     /**
      * Finds cases that should get a BBAN request mail: cases with status
      * ORGANIZER_IDENTIFIED or BANK_DETAILS_REQUESTED that have not had a
-     * successful mail within the last {@code app.job.mail-interval}.
+     * successful mail within the last {@code app.job.mail-interval}, and no
+     * failed mail within the last {@code app.job.mail-retry-interval}.
      */
     public List<Case> findCasesToMail() {
         return jdbc.sql(
@@ -55,9 +58,16 @@ public class EmailRepository {
                 AND m.status = 'SUCCESS'
                 AND m.sent_at > now() - CAST(:jobInterval AS INTERVAL)
                 )
+            AND NOT EXISTS(
+                SELECT 1 FROM mails m
+                WHERE m.case_id = c.id
+                AND m.status = 'FAIL'
+                AND m.created_at > now() - CAST(:retryInterval AS INTERVAL)
+                )
             """
             )
             .param("jobInterval", mailInterval)
+            .param("retryInterval", mailRetryInterval)
             .query(Case.class)
             .list();
     }
@@ -83,23 +93,40 @@ public class EmailRepository {
                         .single();
                         }
     
-        public boolean mailHasOpenCase(String email) {
-            return jdbc.sql("SELECT EXISTS(SELECT 1 FROM organizer WHERE email = ?)")
-                .param(email)
-                .query(boolean.class)
-                    .single();
-        }
-        
-        public Optional<Long> findCaseIdByMail(String mail) {
-            return jdbc.sql(
-                """
-                SELECT c.id FROM cases c
-                JOIN organizers o ON o.id = c.organizer_id
-                WHERE o.email = :mail
-                """
-                )
-                .param("mail", mail)
-                .query(Long.class)
-                    .optional();
-        }
+    public boolean existsByMessageId(String messageId) {
+        return jdbc.sql("SELECT EXISTS(SELECT 1 FROM mails WHERE message_id = ?)")
+            .param(messageId)
+            .query(Boolean.class)
+            .single();
     }
+
+    /**
+     * Finds the case of the mail with the given Message-ID, used to place a reply
+     * (via its In-Reply-To header) in the right case
+     */
+    public Optional<Long> findCaseIdByMessageId(String messageId) {
+        return jdbc.sql("SELECT case_id FROM mails WHERE message_id = ?")
+            .param(messageId)
+            .query(Long.class)
+            .optional();
+    }
+
+    /**
+     * Finds the newest open (not yet retransferred) case of the organizer with the given email
+     */
+    public Optional<Long> findCaseIdByMail(String mail) {
+        return jdbc.sql(
+            """
+            SELECT c.id FROM cases c
+            JOIN organizers o ON o.id = c.organizer_id
+            WHERE o.email = :mail
+            AND c.status <> 'RETRANSFERRED'
+            ORDER BY c.created_at DESC, c.id DESC
+            LIMIT 1
+            """
+            )
+            .param("mail", mail)
+            .query(Long.class)
+            .optional();
+    }
+}

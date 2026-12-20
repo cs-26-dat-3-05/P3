@@ -32,10 +32,12 @@ public class EmailService {
 
     private final JavaMailSender mailSender;
     private final EmailRepository mailRepo;
+    private final CaseService caseService;
 
-    EmailService(JavaMailSender mailSender, EmailRepository mailRepo) {
+    EmailService(JavaMailSender mailSender, EmailRepository mailRepo, CaseService caseService) {
         this.mailSender = mailSender;
         this.mailRepo = mailRepo;
+        this.caseService = caseService;
     }
 
     private String generateMessageId(long caseId) {
@@ -46,9 +48,15 @@ public class EmailService {
         return mailRepo.findMailThreadByCaseId(caseId);
     }
 
+    /**
+     * @throws NotFoundException if the case does not exist
+     */
     public Mail sendMail(Long caseId, SendMailRequest req) {
+        caseService.findById(caseId);
+
         Mail m = new Mail();
         m.setCaseId(caseId);
+        m.setMessageId(generateMessageId(caseId));
         m.setSender(Place2BookEmail);
         m.setRecipient(req.to());
         m.setSubject(req.subject());
@@ -63,7 +71,7 @@ public class EmailService {
             helper.setFrom(m.getSender());
             helper.setSubject(m.getSubject());
             helper.setText(m.getBody());
-            msg.setHeader("Message-ID", generateMessageId(caseId));
+            msg.setHeader("Message-ID", m.getMessageId());
 
             mailSender.send(msg);
             m.setMailStatus(status.SUCCESS);
@@ -134,11 +142,11 @@ public class EmailService {
                 || _case.getStatus() == CaseStatus.BANK_DETAILS_REQUESTED;
     }
 
-    public boolean mailHasOpenCase(String email) {
-        return mailRepo.mailHasOpenCase(email);
-    }
-
     public Optional<Long> findCaseIdByMail(String mail) {
         return mailRepo.findCaseIdByMail(mail);
+    }
+
+    public Optional<Long> findCaseIdByMessageId(String messageId) {
+        return mailRepo.findCaseIdByMessageId(messageId);
     }
 }

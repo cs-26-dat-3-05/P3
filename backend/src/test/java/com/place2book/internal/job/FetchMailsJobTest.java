@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
@@ -64,10 +65,9 @@ class FetchMailsJobTest {
                         .code(200)
                         .build());
         
-        // stub findCaseIdByMail()
-        when(mailService.findCaseIdByMail("info@rekom.dk")).thenReturn(Optional.of(1L));
-        when(mailService.findCaseIdByMail("no-reply@place2book.dk")).thenReturn(Optional.empty());
-        when(mailService.findCaseIdByMail("fremmed@example.com")).thenReturn(Optional.empty());
+        // stub findCaseIdByMail(), lenient since a test may find the case another way
+        lenient().when(mailService.findCaseIdByMail("info@rekom.dk")).thenReturn(Optional.of(1L));
+        lenient().when(mailService.findCaseIdByMail("fremmed@example.com")).thenReturn(Optional.empty());
     }
     
     @Test
@@ -110,11 +110,21 @@ class FetchMailsJobTest {
     
     @Test
     public void fetchMails_skipsOutgoingMails() {
-        when(mailService.findCaseIdByMail("no-reply@place2book.dk")).thenReturn(Optional.of(2L));
+        lenient().when(mailService.findCaseIdByMail("no-reply@place2book.dk")).thenReturn(Optional.of(2L));
         List<Mail> mails = new ArrayList<>();
         mhClient.fetchMails(mails);
         
         assertTrue(((Integer) mails.size()).equals(1));
         assertFalse(mails.getFirst().getSender().equals("no-reply@place2book.dk"));
+    }
+    
+    @Test
+    public void fetchMails_usesCaseOfRepliedMail_beforeSendersNewestCase() {
+        when(mailService.findCaseIdByMessageId("<case-1.test@place2book.dk>")).thenReturn(Optional.of(5L));
+        List<Mail> mails = new ArrayList<>();
+        mhClient.fetchMails(mails);
+        
+        assertEquals(1, mails.size());
+        assertEquals(5L, mails.getFirst().getCaseId());
     }
 }
