@@ -40,7 +40,7 @@ public class P2BRepositoryIT {
     void oneMatchReturnsOrganizerEvent(){
         // Check for if a case with x amount and booking date yields the correct event and organizer id's
         List<PayoutMatch> matches = p2brepo.findPayoutMatches(new BigDecimal("8608.00"), LocalDate.of(2026,12,8));
-        assertThat(matches).containsExactly(new PayoutMatch(1,6));
+        assertThat(matches).containsExactly(new PayoutMatch(1,6, "9070", "1234567890"));
     }
 
     @Test

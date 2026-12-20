@@ -45,16 +45,17 @@ public class P2BRepository {
                 .list();
     }
 
-    // "Grabs" all matching event ids with organizer ids in event table chosen by amount and date interval.
+    // "Grabs" all matching event ids with organizer ids and the organizer bank account used for that event (reg/account nr.) chosen by amount and date interval
     // Then given the parameters amount, bookingdate -2 it finds whatever set of events matches that. 
     // 0 or 2+ matches are handled in bankStatement service
     public List<PayoutMatch> findPayoutMatches(BigDecimal amount, LocalDate bookingDate){
                 return jdbc.sql("""
-            SELECT organizer_id, id AS event_id
-            FROM event
-            WHERE amount = :amount
-                AND payout_date BETWEEN :fromDate and :toDate
-                
+            SELECT e.organizer_id, e.id AS event_id,
+                    b.accprefix AS acc_prefix, b.accmain AS acc_main
+            FROM event e
+            JOIN bank_account b ON b.id = e.bank_account_id
+            WHERE e.amount = :amount
+                AND e.payout_date BETWEEN :fromDate and :toDate
             """)
             .param("amount", amount)
             .param("fromDate", bookingDate.minusDays(2))
