@@ -68,6 +68,8 @@ public class BankStatementService{
                             PayoutMatch match = matches.get(0);
                             newCase.setOrganizerId(String.valueOf(match.organizerId()));
                             newCase.setEventId(String.valueOf(match.eventId()));
+                            newCase.setRejectedRegistrationNumber(match.accPrefix());
+                            newCase.setRejectedAccountNumber(match.accMain());
                         } else {
                             newCase.setRequiresAction(true);
                         }
