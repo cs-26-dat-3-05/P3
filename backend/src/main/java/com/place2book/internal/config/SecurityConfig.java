@@ -19,23 +19,23 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.AadResourceServerHttpSecurityConfigurer;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.AadWebApplicationHttpSecurityConfigurer;
 
-@Configuration 
-@EnableWebSecurity 
+@Configuration
+@EnableWebSecurity
 public class SecurityConfig {
 
     private static final String[] HEALTH = {
-        "/actuator/health",
-        "/actuator/health/**"
+            "/actuator/health",
+            "/actuator/health/**"
     };
 
     private static final String[] SWAGGER = {
-        "/v3/api-docs/**",
-        "/swagger-ui/**",
-        "/swagger-ui.html"
+            "/v3/api-docs/**",
+            "/swagger-ui/**",
+            "/swagger-ui.html"
     };
 
     private static final String[] API = {
-        "/api/**"
+            "/api/**"
     };
 
     /**
@@ -45,30 +45,31 @@ public class SecurityConfig {
      * !! NOT TO BE USED IN PRODUCTION !!
      */
 
-    // overriding a method in the object to avoid the microsoft redirect after logout //
-    // now it returns a http response instead of the microsoft handler, redirecting to microsoft url //
-    AadWebApplicationHttpSecurityConfigurer SecurityConfigurer = new AadWebApplicationHttpSecurityConfigurer(){
-        @Override 
+    // overriding a method in the object to avoid the microsoft redirect after
+    // logout //
+    // now it returns a http response instead of the microsoft handler, redirecting
+    // to microsoft url //
+    AadWebApplicationHttpSecurityConfigurer SecurityConfigurer = new AadWebApplicationHttpSecurityConfigurer() {
+        @Override
         protected HttpStatusReturningLogoutSuccessHandler oidcLogoutSuccessHandler() {
             return new HttpStatusReturningLogoutSuccessHandler();
         }
     };
 
-    @Bean 
+    @Bean
     @Profile("dev") // The profile is configured in the compose.yaml file in root.
     public SecurityFilterChain devSecurityFilterChain(HttpSecurity http) throws Exception {
         http.with(SecurityConfigurer, Customizer.withDefaults())
-            .oauth2Login(oauth2 -> oauth2
-                .defaultSuccessUrl("http://localhost:5173/dashboard", true)
-                .failureUrl("http://localhost:5173"))
-            .authorizeHttpRequests((requests) -> requests
-                .requestMatchers(HEALTH).permitAll()
-                .requestMatchers(SWAGGER).permitAll()
-                .requestMatchers(API).permitAll()
-                .requestMatchers("/auth/controller").permitAll()
-                .anyRequest().authenticated()
-            )
-            .csrf((csrf) -> csrf.ignoringRequestMatchers(API)); //
+                .oauth2Login(oauth2 -> oauth2
+                        .defaultSuccessUrl("http://localhost:5173/dashboard", true)
+                        .failureUrl("http://localhost:5173"))
+                .authorizeHttpRequests((requests) -> requests
+                        .requestMatchers(HEALTH).permitAll()
+                        .requestMatchers(SWAGGER).permitAll()
+                        .requestMatchers(API).permitAll()
+                        .requestMatchers("/auth/controller").permitAll()
+                        .anyRequest().authenticated())
+                .csrf((csrf) -> csrf.ignoringRequestMatchers(API)); //
         return http.build();
     }
 
@@ -76,7 +77,7 @@ public class SecurityConfig {
     UrlBasedCorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(Arrays.asList("http://localhost:5173"));
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST"));
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH"));
         configuration.setAllowedHeaders(Arrays.asList("X-CSRF-TOKEN"));
         configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
@@ -84,28 +85,24 @@ public class SecurityConfig {
         return source;
     }
 
-        
     /**
      * The production security filter chain
      * Health and Swagger are open - not the API endpoints.
      * TODO: Add oauth2 login for API endpoints when SSO is configured
      */
 
-    @Bean 
+    @Bean
     @Profile("prod")
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
         http.with(SecurityConfigurer, Customizer.withDefaults())
-            .oauth2Login(oauth2 -> oauth2
-                .defaultSuccessUrl("http://localhost:5173/dashboard", true)
-                .failureUrl("http://localhost:5173"))
-            .authorizeHttpRequests((requests) -> requests
-                .requestMatchers(HEALTH).permitAll()
-                .requestMatchers(SWAGGER).permitAll()
-                .requestMatchers("/auth/controller").permitAll()
-                .anyRequest().authenticated()
-            );
+                .oauth2Login(oauth2 -> oauth2
+                        .defaultSuccessUrl("http://localhost:5173/dashboard", true)
+                        .failureUrl("http://localhost:5173"))
+                .authorizeHttpRequests((requests) -> requests
+                        .requestMatchers(HEALTH).permitAll()
+                        .requestMatchers(SWAGGER).permitAll()
+                        .requestMatchers("/auth/controller").permitAll()
+                        .anyRequest().authenticated());
         return http.build();
     }
 }
-
-

@@ -49,6 +49,31 @@ export interface UpdateCaseStatus {
   status: Case["status"];
 }
 
+export type MailDirection = "OUTGOING" | "INCOMING";
+export type MailStatus = "FAIL" | "SUCCESS" | "RECEIVED";
+
+export interface CaseMailEntry {
+  id: number;
+  caseId: number;
+  messageId: string;
+  inReplyTo: string | null;
+  sender: string;
+  direction: MailDirection;
+  subject: string;
+  body: string;
+  recipient: string;
+  createdAt: string;
+  sentAt: string | null;
+  mailStatus: MailStatus;
+  mailHogId: string | null;
+}
+
+export interface SendMailRequest {
+  to: string;
+  subject: string;
+  body: string;
+}
+
 export const casesApi = {
   /** GET /api/cases */
   getAll: () => api.get<Case[]>("/cases"),
@@ -65,4 +90,9 @@ export const casesApi = {
   /** PATCH /api/cases/{id}/status */
   updateStatus: (id: number, body: UpdateCaseStatus) =>
     api.patch<Case>(`/cases/${id}/status`, body),
+  /** GET /api/cases/{id}/mails */
+  getMails: (id: number) => api.get<CaseMailEntry[]>(`/cases/${id}/mails`),
+  /** POST /api/cases/{id}/mails */
+  sendMail: (id: number, mail: SendMailRequest) =>
+    api.post<CaseMailEntry>(`/cases/${id}/mails`, mail),
 };

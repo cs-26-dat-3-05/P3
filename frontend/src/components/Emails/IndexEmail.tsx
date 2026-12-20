@@ -1,7 +1,9 @@
+import styled from "styled-components";
 import EmailBox from "./SendMail";
 import EmailCorrespondence from "./EmailCorrespondence";
 import type { emailsObject } from "./EmailCorrespondence";
-import styled from "styled-components";
+import { useMails } from "../../hooks/useMails";
+import type { CaseMailEntry } from "../../api/cases";
 
 const Combined = styled.div`
   display: grid;
@@ -11,37 +13,50 @@ const Combined = styled.div`
   margin-bottom: 48px;
 `;
 
-function EmailLayout() {
+type EmailRow = emailsObject["AllEmailsArray"][number];
+
+const statusText: Record<CaseMailEntry["mailStatus"], string> = {
+  SUCCESS: "AFSENDT",
+  FAIL: "FEJLET",
+  RECEIVED: "MODTAGET",
+};
+
+// opdater frontend værdier fra backend
+function toEmailRow(mail: CaseMailEntry): EmailRow {
+  return {
+    mailType: mail.direction === "OUTGOING" ? "UDGÅENDE" : "INDGÅENDE",
+    mailStatus: statusText[mail.mailStatus],
+    receiver: mail.recipient,
+    sender: mail.sender,
+    date: new Date(mail.sentAt ?? mail.createdAt),
+    note: mail.subject,
+    emailBody: mail.body,
+  };
+}
+
+interface EmailLayoutProps {
+  caseId: number;
+}
+
+function EmailLayout({ caseId }: EmailLayoutProps) {
+  const { mails, loading, error } = useMails(caseId);
+
+  const theEmails: emailsObject = {
+    AllEmailsArray: mails.map(toEmailRow),
+  };
+
+  function renderMails() {
+    if (loading) return <p>Henter mails...</p>;
+    if (error) return <p>Kunne ikke hente mails.</p>;
+    return <EmailCorrespondence theEmails={theEmails} />;
+  }
+
   return (
     <Combined>
-      <EmailCorrespondence theEmails={dummyDataEmails}></EmailCorrespondence>
-      <EmailBox></EmailBox>
+      {renderMails()}
+      <EmailBox caseId={caseId} />
     </Combined>
   );
 }
 
 export default EmailLayout;
-
-const dummyDataEmails: emailsObject = {
-  AllEmailsArray: [
-    {
-      mailType: "PÅMINDELSE",
-      mailStatus: "SYSTEMMAIL AFSENDT",
-      receiver: "mette@aalborg.dk",
-      sender: "Medarbejder1",
-      date: new Date(),
-      note: "Automatisk påmindelse om at oplyse kontonummer",
-      emailBody:
-        "Hej Valdemar, vi minder dig om at vi stadig mangler et nyt kontonummer",
-    },
-    {
-      mailType: "BANKOPLYSNINGER",
-      mailStatus: "SYSTEMMAIL AFSENDT",
-      receiver: "netto@aalborg.dk",
-      sender: "Medarbejder1",
-      date: new Date(),
-      note: "Anmodning om nye bankoplysninger sendt automatisk",
-      emailBody: "Hej Valdemar, du har et forkert kontonummer",
-    },
-  ],
-};

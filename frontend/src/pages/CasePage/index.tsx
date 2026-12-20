@@ -350,7 +350,7 @@ export default function CasePage() {
       {activeTab === "sagsoversigt" && (
         <CaseDetails caseData={caseData} notes={notes} />
       )}
-      {activeTab === "email" && <Emails />}
+      {activeTab === "email" && <Emails caseId={id} />}
     </>
   );
 }
