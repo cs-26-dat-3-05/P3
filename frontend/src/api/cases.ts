@@ -74,6 +74,31 @@ export interface SendMailRequest {
   body: string;
 }
 
+export type MailDirection = "OUTGOING" | "INCOMING";
+export type MailStatus = "FAIL" | "SUCCESS" | "RECEIVED";
+
+export interface CaseMailEntry {
+  id: number;
+  caseId: number;
+  messageId: string;
+  inReplyTo: string | null;
+  sender: string;
+  direction: MailDirection;
+  subject: string;
+  body: string;
+  recipient: string;
+  createdAt: string;
+  sentAt: string | null;
+  mailStatus: MailStatus;
+  mailHogId: string | null;
+}
+
+export interface SendMailRequest {
+  to: string;
+  subject: string;
+  body: string;
+}
+
 export const casesApi = {
   /** GET /api/cases */
   getAll: () => api.get<Case[]>("/cases"),
