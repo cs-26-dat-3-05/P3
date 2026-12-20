@@ -1,0 +1,12 @@
+
+{
+    "transactions": [
+    {
+        "bookingDate":"2026-12-08",
+        "transactionAmount":{ "currency": "DKK", "amount": 8608.00 },
+        "bankTransactionCode": "PMNT-RCDT-RRTN",
+        "remittanceInformationUnstructured":["Retur for udbetaling Ikast Cirkus"],
+        "links": { "aspspParameters": { "href": "https://mock.local/transactions/01MA8SNW3G50HFERQTJ2DNWDDV" }}
+    }
+  ]
+}

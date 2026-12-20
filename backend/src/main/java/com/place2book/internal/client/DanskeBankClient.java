@@ -2,12 +2,18 @@ package com.place2book.internal.client;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.beans.factory.annotation.Value;
+import java.nio.charset.StandardCharsets;
+import org.springframework.core.io.ClassPathResource;
+import java.io.IOException;
+import tools.jackson.databind.ObjectMapper;
 
 import com.place2book.internal.dto.DanskeBankTransactionsAPI.TransactionResponse;
 
 @Component 
 public class DanskeBankClient {
     private final RestClient restClient;
+    private final String mockFile;
    /*  
     *   The dependency "spring-boot-starter-restclient" enables autoconfiguration of a RestClient.Builder bean.
     *   When the class is instantiated, the bean is injected through dependency injection
@@ -19,8 +25,10 @@ public class DanskeBankClient {
     * 
     * 
     */
-    public DanskeBankClient(RestClient.Builder RestClientBuilder){
+    public DanskeBankClient(RestClient.Builder RestClientBuilder,
+                @Value("${danske-bank.mock-file:}") String mockFile){
         this.restClient = RestClientBuilder.baseUrl("https://mock-api.danskebank.com/mock/sandbox/1.6.1/account-transaction-balance-api/v1/account-transaction-service/accounts/e03ef874-b6c5-5dbf-ac63-eae96984de22/transactions?bookingDateFrom=2025-10-10&bankTransactionCode=PMNT-RCDT-RRTN").build();
+        this.mockFile = mockFile;
     }
 
     /** 
@@ -30,7 +38,11 @@ public class DanskeBankClient {
      * @return returns the record TransactionResponse, look at the record to see the chosen extracted fields the transaction.
      * @throws RestClientException if the API request fails
      **/
-    public TransactionResponse ReturnedTransactions() {
+    public TransactionResponse ReturnedTransactions() throws IOException{
+        if(!mockFile.isBlank()){
+            String json = new ClassPathResource(mockFile).getContentAsString(StandardCharsets.UTF_8);
+            return new ObjectMapper().readValue(json, TransactionResponse.class);
+        }
         return this.restClient.get().retrieve().body(TransactionResponse.class);
     }
 }
