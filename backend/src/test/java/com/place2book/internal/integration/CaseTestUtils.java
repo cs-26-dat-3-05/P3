@@ -24,6 +24,7 @@ class CaseTestUtils {
                 """).update();
         jdbc.sql("""
                 INSERT INTO transactions (id, ulid, booking_date, amount, currency, created_at)
+                OVERRIDING SYSTEM VALUE
                 VALUES (900001, '01ITTESTITTESTITTESTITTEST', '2026-11-01', 100.00, 'DKK', '2026-11-01 09:00:00')
                 """).update();
     }
