@@ -8,6 +8,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -17,21 +18,21 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
-import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
 import org.springframework.security.oauth2.core.oidc.OidcIdToken;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
-import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
-import org.springframework.util.StringUtils;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.azure.spring.cloud.autoconfigure.implementation.aad.security.AadResourceServerHttpSecurityConfigurer;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.AadWebApplicationHttpSecurityConfigurer;
 
+/**
+ * Access rules for the backend
+ * Currently we have profiles for dev and prod
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -51,10 +52,13 @@ public class SecurityConfig {
             "/api/**"
     };
 
-    // overriding a method in the object to avoid the microsoft redirect after
-    // logout //
-    // now it returns a http response instead of the microsoft handler, redirecting
-    // to microsoft url //
+    private final String frontendUrl;
+
+    public SecurityConfig(@Value("${app.frontend-url}") String frontendUrl) {
+        this.frontendUrl = frontendUrl;
+    }
+
+    // Returns a plain HTTP response after logout instead of redirecting to Microsoft
     AadWebApplicationHttpSecurityConfigurer SecurityConfigurer = new AadWebApplicationHttpSecurityConfigurer() {
         @Override
         protected HttpStatusReturningLogoutSuccessHandler oidcLogoutSuccessHandler() {
@@ -63,13 +67,10 @@ public class SecurityConfig {
     };
 
     /**
-     * The development security filter chain
-     * No SSO: all endpoints are open, and every request is logged in as a fake
-     * "Dev User". CSRF is disabled for API endpoints.
-     * !! NOT TO BE USED IN PRODUCTION !!
+     * Development has no SSO, all endpoints are open and CSRF is disabled for the API
      */
     @Bean
-    @Profile("dev") // The profile is configured in the compose.yaml file in root.
+    @Profile("dev")
     public SecurityFilterChain devSecurityFilterChain(HttpSecurity http) throws Exception {
         http.addFilterBefore(devUserFilter(), AnonymousAuthenticationFilter.class)
                 .authorizeHttpRequests((requests) -> requests.anyRequest().permitAll())
@@ -78,6 +79,10 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /**
+     * Logs every request in as a fake "Dev User" if nobody is logged in
+     * which is only used in the dev environment
+     */
     private static OncePerRequestFilter devUserFilter() {
         OidcIdToken token = OidcIdToken.withTokenValue("dev")
                 .subject("dev-user")
@@ -98,10 +103,13 @@ public class SecurityConfig {
         };
     }
 
+    /**
+     * Allows the frontend to call the backend from its own origin
+     */
     @Bean
     UrlBasedCorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:5173"));
+        configuration.setAllowedOrigins(Arrays.asList(frontendUrl));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH"));
         configuration.setAllowedHeaders(Arrays.asList("X-CSRF-TOKEN"));
         configuration.setAllowCredentials(true);
@@ -111,18 +119,15 @@ public class SecurityConfig {
     }
 
     /**
-     * The production security filter chain
-     * Health and Swagger are open - not the API endpoints.
-     * TODO: Add oauth2 login for API endpoints when SSO is configured
+     * Production requires Microsoft login (SSO) for everything except health, swagger and login
      */
-
     @Bean
     @Profile("prod")
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
         http.with(SecurityConfigurer, Customizer.withDefaults())
                 .oauth2Login(oauth2 -> oauth2
-                        .defaultSuccessUrl("http://localhost:5173/dashboard", true)
-                        .failureUrl("http://localhost:5173"))
+                        .defaultSuccessUrl(frontendUrl + "/dashboard", true)
+                        .failureUrl(frontendUrl))
                 .authorizeHttpRequests((requests) -> requests
                         .requestMatchers(HEALTH).permitAll()
                         .requestMatchers(SWAGGER).permitAll()
