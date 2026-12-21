@@ -74,7 +74,7 @@ class EmailServiceTest {
         when(mailRepo.findOrganizerById("1")).thenReturn(oo);
         when(mailSender.createMimeMessage()).thenReturn((new MimeMessage((Session) null)));
         // stub DI'ed mail field, since
-        ReflectionTestUtils.setField(mailService, "Place2BookEmail", "no-reply@place2book.dk");
+        ReflectionTestUtils.setField(mailService, "Place2BookMailNoReply", "no-reply@place2book.dk");
         
         mailService.requestBbanByMail(c);
         
@@ -118,7 +118,7 @@ class EmailServiceTest {
         
         when(mailRepo.findOrganizerById("1")).thenReturn(oo);
         when(mailSender.createMimeMessage()).thenReturn((new MimeMessage((Session) null)));
-        ReflectionTestUtils.setField(mailService, "Place2BookEmail", "no-reply@place2book.dk");
+        ReflectionTestUtils.setField(mailService, "Place2BookMailNoReply", "no-reply@place2book.dk");
         doThrow(new MailSendException("cannot send")).when(mailSender).send(any(MimeMessage.class));
         
         mailService.requestBbanByMail(c);
@@ -132,7 +132,7 @@ class EmailServiceTest {
     @Test
     void sendMail_savesTheMessageIdItSends() throws Exception {
         when(mailSender.createMimeMessage()).thenReturn((new MimeMessage((Session) null)));
-        ReflectionTestUtils.setField(mailService, "Place2BookEmail", "no-reply@place2book.dk");
+        ReflectionTestUtils.setField(mailService, "Place2BookMailCusomerService", "kundeservice@place2book.dk");
         
         mailService.sendMail(1L, new SendMailRequest("anton@aau.dk", "Emne", "Tekst"));
         

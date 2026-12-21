@@ -61,7 +61,9 @@ app:
   # Address of the frontend
   frontend-url: ${FRONTEND_URL:http://localhost:5173}
   mail:
-    from: ${APP_MAIL_FROM:no-reply@place2book.dk}
+    from:
+      no-reply: ${APP_MAIL_NO_REPLY:no-reply@place2book.dk}
+      customer-service: ${APP_MAIL_CUSTOMER_SERVICE:kundeservice@place2book.dk}
     test-recipient: ${APP_MAIL_TEST_RECIPIENT:test@example.com}
   job:
     mail-interval: ${APP_MAIL_INTERVAL:1 day}
