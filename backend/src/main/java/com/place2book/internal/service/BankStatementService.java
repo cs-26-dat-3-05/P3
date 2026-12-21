@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import com.place2book.internal.dto.BankTransactionDto;
 import com.place2book.internal.dto.PayoutMatch;
-import com.place2book.internal.dto.OrganizerDto.BankAccountDto;
 import com.place2book.internal.model.Transaction;
 
 import com.place2book.internal.repository.BankStatementRepository;
@@ -35,7 +34,7 @@ public class BankStatementService{
     private List<BankTransactionDto> filterTransactions(List<BankTransactionDto> transactions) {
         List<BankTransactionDto> filtered = new ArrayList<>();
         for (BankTransactionDto tx : transactions) {
-            if (!(tx.bankTransactionCode().equals("PMNT-RCDT-RRTN"))) {
+            if (!(tx.bankTransactionCode().equals("PMNT-RCDT-BOOK"))) {
                 continue;
             }
             if (bankStatementRepository.existsByUlid(tx.ulid())) {

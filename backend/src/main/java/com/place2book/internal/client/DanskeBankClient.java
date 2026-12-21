@@ -20,7 +20,7 @@ import com.place2book.internal.dto.DanskeBankTransactionsAPI.TransactionResponse
  */
 @Component 
 public class DanskeBankClient {
-    private static final String RETURNED_PAYOUT_CODE = "PMNT-RCDT-RRTN";
+    private static final String RETURNED_PAYOUT_CODE = "PMNT-RCDT-BOOK";
 
     private final RestClient restClient;
     private final String accountId;

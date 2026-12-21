@@ -2,11 +2,14 @@ package com.place2book.internal.model;
 
 import java.time.LocalDateTime;
 
+/**
+ * An internal note on a case
+ */
 public class Note {
     private Long id;
-    private Long caseId; // The case which the note belongs to
+    private Long caseId;
     private String text;
-    private String createdBy; // who created the note
+    private String createdBy;
     private LocalDateTime createdAt;
 
     public Note(Long id, Long caseId, String text, String createdBy, LocalDateTime createdAt) {

@@ -1,5 +1,8 @@
 package com.place2book.internal.model;
 
+/**
+ * An organizer from Place2Book
+ */
 public class Organizer {
 
     private Long id;
@@ -8,8 +11,8 @@ public class Organizer {
     private String phone;
     private String cvr;
     private String contact;
-    private String accMain; // Konto nr.
-    private String accPrefix; // Reg nr.
+    private String accMain; // account number (kontonr.)
+    private String accPrefix; // registration number (reg. nr.)
 
     public Organizer() {
     }

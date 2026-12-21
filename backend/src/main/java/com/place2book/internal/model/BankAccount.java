@@ -1,12 +1,15 @@
 package com.place2book.internal.model;
 
+/**
+ * A bank account an organizer has in Place2Book
+ */
 public class BankAccount {
 
     private Long id;
     private Long organizerId;
-    private String accPrefix; // Reg nr.
-    private String accMain; // Konto nr.
-    private boolean eventDefault; // Konto for nye events
+    private String accPrefix; // registration number (reg. nr.)
+    private String accMain; // account number (kontonr.)
+    private boolean eventDefault; // used for new events
     private boolean active;
 
     public BankAccount(Long id, Long organizerId, String accPrefix, String accMain, boolean eventDefault,

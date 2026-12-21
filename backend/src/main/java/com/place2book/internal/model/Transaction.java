@@ -4,19 +4,21 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/**
+ * A returned payout from a bank statement
+ */
 public class Transaction{
     private Long transactionId;
     private Long bankStatementId;
-    private String ulid;
+    private String ulid; // the bank's id of the transaction
     private LocalDate bookingDate;
     private BigDecimal amount;
     private String currency;
-    private String remittanceText;
+    private String remittanceText; // the message on the transfer
     private LocalDateTime createdAt;
 
     public Transaction(){}
 
-    // With all fields defined we need setters and getters for all
     public Long getTransactionId(){
         return transactionId;
     }

@@ -55,7 +55,7 @@ class BankStatementServiceTest {
         verify(bankStatementRepository, never()).insertBankStatement();
     }
 
-    // Test that wrong bankTransaction code is skipped as we only need PMNT-RCDT-RRTN
+    // Test that wrong bankTransaction code is skipped as we only need PMNT-RCDT-BOOK
     @Test 
     void wrongBankCodeIsSkipped(){
         service.importReturnedPayouts(List.of(dto("01M8QBQYJZNWCB609E5MKMZJJE", "PMNT-ICDT-SALA" )));
@@ -68,7 +68,7 @@ class BankStatementServiceTest {
     void existingByUlidIsSkipped(){
         when(bankStatementRepository.existsByUlid("01M8QC7EDX2NE6XRHAY8GF0V52")).thenReturn(true);
 
-        service.importReturnedPayouts(List.of(dto("01M8QC7EDX2NE6XRHAY8GF0V52", "PMNT-RCDT-RRTN")));
+        service.importReturnedPayouts(List.of(dto("01M8QC7EDX2NE6XRHAY8GF0V52", "PMNT-RCDT-BOOK")));
 
         verify(bankStatementRepository, never()).insertBankStatement();
     }
@@ -79,7 +79,7 @@ class BankStatementServiceTest {
         when(bankStatementRepository.insertBankStatement()).thenReturn(3L);
         when(bankStatementRepository.insertTransaction(any())).thenReturn(10L);
     
-        service.importReturnedPayouts(List.of(dto("01M8QHYG12K560QJS15RN1M0YV", "PMNT-RCDT-RRTN")));
+        service.importReturnedPayouts(List.of(dto("01M8QHYG12K560QJS15RN1M0YV", "PMNT-RCDT-BOOK")));
 
         verify(bankStatementRepository).insertBankStatement();
         verify(bankStatementRepository).insertTransaction(any());
@@ -103,7 +103,7 @@ class BankStatementServiceTest {
         o.get().setId(2L);
         when(p2bRepository.findOrganizerById(2)).thenReturn(o);
         when(bankStatementRepository.organizerExistsById("2")).thenReturn(false);
-        service.importReturnedPayouts(List.of(dto("01M9XH4HPC30MSGF97Y0JBF9PV", "PMNT-RCDT-RRTN")));
+        service.importReturnedPayouts(List.of(dto("01M9XH4HPC30MSGF97Y0JBF9PV", "PMNT-RCDT-BOOK")));
         
         // Catches case creared in service with captor
 
@@ -126,7 +126,7 @@ class BankStatementServiceTest {
         when(bankStatementRepository.insertBankStatement()).thenReturn(3L);
         when(bankStatementRepository.insertTransaction(any())).thenReturn(  10L);
 
-        service.importReturnedPayouts(List.of(dto("01M9XKG5E3ZSNSZRD5TT0E2C2V", "PMNT-RCDT-RRTN")));
+        service.importReturnedPayouts(List.of(dto("01M9XKG5E3ZSNSZRD5TT0E2C2V", "PMNT-RCDT-BOOK")));
 
         ArgumentCaptor<Case> captor = ArgumentCaptor.forClass(Case.class);
         verify(caseService).create(captor.capture(), eq("system"));

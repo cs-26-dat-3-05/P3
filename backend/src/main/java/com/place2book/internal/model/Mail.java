@@ -2,24 +2,27 @@ package com.place2book.internal.model;
 
 import java.time.LocalDateTime;
 
+/**
+ * A mail sent or received on a case
+ */
 public class Mail {
     private Long id;
-    private Long caseId; // which case the mail belongs to
+    private Long caseId;
     private String messageId;
-    private String mailhogId;
-    private String inReplyTo;
+    private String mailhogId; // only set on mails fetched from MailHog
+    private String inReplyTo; // messageId of the mail it replies to
     private String sender;
     private direction direction;
     private String subject;
     private String body;
-    private String recipient; // mail recipient
+    private String recipient;
     private LocalDateTime createdAt;
-    private LocalDateTime sentAt;
+    private LocalDateTime sentAt; // null if the mail is incoming or failed
     private status mailStatus;
     public enum status {
         FAIL,
         SUCCESS,
-        RECEIVED
+        RECEIVED // incoming mails
     }
     public enum direction {
         OUTGOING,

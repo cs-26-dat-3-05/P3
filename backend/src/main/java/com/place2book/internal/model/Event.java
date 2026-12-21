@@ -2,13 +2,16 @@ package com.place2book.internal.model;
 
 import java.math.BigDecimal;
 
+/**
+ * An event in Place2Book
+ */
 public class Event {
 
     private Long id;
-    private Long bankAccountId; // Kontoen eventet udbetaler til
+    private Long bankAccountId; // the account the event is paid out to
     private Long organizerId;
     private String name;
-    private BigDecimal amount;
+    private BigDecimal amount; // the payout amount
 
     public Event(Long id, Long bankAccountId, Long organizerId, String name, BigDecimal amount) {
         this.id = id;

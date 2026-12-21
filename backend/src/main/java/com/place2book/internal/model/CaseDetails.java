@@ -1,5 +1,8 @@
 package com.place2book.internal.model;
 
+/**
+ * The corrected account and contact information entered on a case
+ */
 public class CaseDetails {
     private Long caseId;
     private String correctRegistrationNumber;
