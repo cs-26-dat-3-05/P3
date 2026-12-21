@@ -3,6 +3,9 @@ package com.place2book.internal.dto;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/**
+ * A bank transaction in the format used by the import
+ */
 public record BankTransactionDto(
     String ulid,
     LocalDate bookingDate,
@@ -10,6 +13,4 @@ public record BankTransactionDto(
     String currency,
     String remittanceText,
     String bankTransactionCode
-    // String registrationNumber,
-    // String accountNumber
     ){}

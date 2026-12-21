@@ -5,6 +5,9 @@ import java.time.LocalDate;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+/**
+ * The response from Danske Bank's transaction API
+ */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record TransactionResponse(List<Transaction> transactions) {
     
@@ -34,6 +37,7 @@ public record TransactionResponse(List<Transaction> transactions) {
         @JsonIgnoreProperties(ignoreUnknown = true)
         public record Links(AspspParameters aspspParameters){}
 
+        // href ends with the ulid of the transaction
         @JsonIgnoreProperties(ignoreUnknown = true)
         public record AspspParameters(String href){}
     }

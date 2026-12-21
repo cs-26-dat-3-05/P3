@@ -2,7 +2,9 @@ package com.place2book.internal.dto;
 
 import java.util.List;
 
-
+/**
+ * An organizer with their bank accounts and events from Place2Book
+ */
 public record OrganizerDto(
         Long id,
         String name,
