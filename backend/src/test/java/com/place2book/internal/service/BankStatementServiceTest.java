@@ -11,11 +11,14 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import com.place2book.internal.dto.BankTransactionDto;
 import com.place2book.internal.dto.PayoutMatch;
+import com.place2book.internal.model.BankAccount;
 import com.place2book.internal.model.Case;
 import com.place2book.internal.model.CaseStatus;
+import com.place2book.internal.model.Organizer;
 import com.place2book.internal.repository.BankStatementRepository;
 import com.place2book.internal.repository.P2BRepository;
 
@@ -96,7 +99,13 @@ class BankStatementServiceTest {
         Case saved = new Case();
         saved.setId(1L);
         when(caseService.create(any(), any())).thenReturn(saved);
-
+        
+        BankAccount acc = new BankAccount(1L, 2L, "1234", "12341234", true, true);
+        when(p2bRepository.findBankAccountsByOrganizerId(2L)).thenReturn(List.of(acc));
+        Optional<Organizer> o = Optional.of(new Organizer());
+        o.get().setId(2L);
+        when(p2bRepository.findOrganizerById(2)).thenReturn(o);
+        when(bankStatementRepository.organizerExistsById("2")).thenReturn(false);
         service.importReturnedPayouts(List.of(dto("01M9XH4HPC30MSGF97Y0JBF9PV", "PMNT-RCDT-RRTN")));
         
         // Catches case creared in service with captor
@@ -127,17 +136,15 @@ class BankStatementServiceTest {
         verify(caseService, never()).changeStatus(anyLong(), any(), any());
     }
 
-
     // Dto helper
     static BankTransactionDto dto(String ulid, String code) {
-    return new BankTransactionDto(
+        return new BankTransactionDto(
             ulid,
             LocalDate.of(2026, 12, 1),
             new BigDecimal("155.00"),
             "DKK",
             "Retur af test udbetaling",
-            code,
-            "8471",
-            "1234567890");
-}
+            code
+            );
+    }
 }

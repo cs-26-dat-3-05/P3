@@ -9,7 +9,7 @@ public record BankTransactionDto(
     BigDecimal amount,
     String currency,
     String remittanceText,
-    String bankTransactionCode,
-    String registrationNumber,
-    String accountNumber
+    String bankTransactionCode
+    // String registrationNumber,
+    // String accountNumber
     ){}

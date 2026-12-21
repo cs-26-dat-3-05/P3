@@ -8,3 +8,7 @@ spring:
 
 danske-bank:
   mock-file: danske-mock.json
+
+logging:
+  level:
+    com.place2book: DEBUG
