@@ -7,6 +7,7 @@ import com.place2book.internal.Main;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
@@ -14,6 +15,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
  * Runs with `mvn verify`, not `mvn test`.
  */
 @SpringBootTest(classes = Main.class)
+@ActiveProfiles("dev") // The tests share one database with the dev-profile tests, which load the seed data
 class DataSourceConfigIT {
 
     /* Our own database doesn't need any @Qualifer annotation */

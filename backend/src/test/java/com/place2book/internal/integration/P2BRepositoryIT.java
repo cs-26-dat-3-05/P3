@@ -13,8 +13,10 @@ import com.place2book.internal.repository.P2BRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest
+@ActiveProfiles("dev") // The tests share one database with the dev-profile tests, which load the seed data
 public class P2BRepositoryIT {
 
     private final P2BRepository p2brepo;
