@@ -1,7 +1,3 @@
-# Default configuration. Every value can be overridden with an environment
-# variable (e.g. SPRING_DATASOURCE_URL), which is how Docker Compose and a
-# later production setup configure the backend.
-
 spring:
   application:
     name: p3-project

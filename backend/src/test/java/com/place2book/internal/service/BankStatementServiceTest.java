@@ -95,7 +95,7 @@ class BankStatementServiceTest {
         when(bankStatementRepository.insertBankStatement()).thenReturn(3L);
         when(bankStatementRepository.insertTransaction(any())).thenReturn(10L);
         when(p2bRepository.findPayoutMatches(new BigDecimal("155.00"),LocalDate.of(2026,12,1)))
-            .thenReturn(List.of(new PayoutMatch(2,7)));
+            .thenReturn(List.of(new PayoutMatch(2,7, "5301", "0000123456")));
         Case saved = new Case();
         saved.setId(1L);
         when(caseService.create(any(), any())).thenReturn(saved);
@@ -135,7 +135,6 @@ class BankStatementServiceTest {
         
         verify(caseService, never()).changeStatus(anyLong(), any(), any());
     }
-
 
     // Dto helper
     static BankTransactionDto dto(String ulid, String code) {
