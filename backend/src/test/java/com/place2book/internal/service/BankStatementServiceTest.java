@@ -15,7 +15,6 @@ import java.util.Optional;
 
 import com.place2book.internal.dto.BankTransactionDto;
 import com.place2book.internal.dto.PayoutMatch;
-import com.place2book.internal.model.BankAccount;
 import com.place2book.internal.model.Case;
 import com.place2book.internal.model.CaseStatus;
 import com.place2book.internal.model.Organizer;
@@ -100,8 +99,6 @@ class BankStatementServiceTest {
         saved.setId(1L);
         when(caseService.create(any(), any())).thenReturn(saved);
         
-        BankAccount acc = new BankAccount(1L, 2L, "1234", "12341234", true, true);
-        when(p2bRepository.findBankAccountsByOrganizerId(2L)).thenReturn(List.of(acc));
         Optional<Organizer> o = Optional.of(new Organizer());
         o.get().setId(2L);
         when(p2bRepository.findOrganizerById(2)).thenReturn(o);
@@ -114,6 +111,9 @@ class BankStatementServiceTest {
         verify(caseService).create(captor.capture(), eq("system"));
         assertThat(captor.getValue().getOrganizerId()).isEqualTo("2");
         assertThat(captor.getValue().getEventId()).isEqualTo("7");
+        // The rejected account is the one linked to the event
+        assertThat(captor.getValue().getRejectedRegistrationNumber()).isEqualTo("5301");
+        assertThat(captor.getValue().getRejectedAccountNumber()).isEqualTo("0000123456");
         assertThat(captor.getValue().getRequiresAction()).isFalse();
 
         verify(caseService).changeStatus(1L,CaseStatus.ORGANIZER_IDENTIFIED, "system");

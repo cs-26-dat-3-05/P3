@@ -15,6 +15,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+/**
+ * Asks organizers by mail to update their bank details (BBAN) after a payout was returned.
+ */
 @Component
 public class RequestBbanJob {
     private final EmailService mailService;
@@ -30,9 +33,9 @@ public class RequestBbanJob {
     private static final Logger log = LoggerFactory.getLogger(RequestBbanJob.class);
     
     /**
-     * Cron job which is runs in interval defined in {@code ${app.job.cron}} 
-     * Sends BBAN request mail to all cases, where BBAN update is still pending
-    */
+     * Sends a request for each case still waiting for new bank details, and marks the case as
+     * BANK_DETAILS_REQUESTED after the first successful mail.
+     */
     @Scheduled(cron = "${app.job.cron}")
     public void runJob() {
         List<Case> cases = mailRepo.findCasesToMail();

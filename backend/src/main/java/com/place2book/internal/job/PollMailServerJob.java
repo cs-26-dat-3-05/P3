@@ -12,6 +12,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+/**
+ * Moves incoming mails from the mail server into our database.
+ */
 @Component
 public class PollMailServerJob {
     private final MailHogClient mhClient;
@@ -24,6 +27,10 @@ public class PollMailServerJob {
         this.mailRepo = mailRepo;
     }
     
+    /**
+     * Runs every 5 seconds. A mail is deleted from the mail server once it is saved. If either
+     * step fails, the mail stays there and is tried again on the next run.
+     */
     @Scheduled(fixedRate = 5000)
     void run() {
         List<Mail> mails = new ArrayList<>();
@@ -35,6 +42,7 @@ public class PollMailServerJob {
         }
         for (Mail mail : mails) {
             try {
+                // already saved if an earlier run failed to delete it
                 if (mail.getMessageId() == null || !mailRepo.existsByMessageId(mail.getMessageId())) {
                     mailRepo.insert(mail);
                 }

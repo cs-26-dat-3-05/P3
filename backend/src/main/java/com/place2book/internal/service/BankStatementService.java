@@ -9,7 +9,6 @@ import com.place2book.internal.model.Transaction;
 
 import com.place2book.internal.repository.BankStatementRepository;
 import com.place2book.internal.repository.P2BRepository;
-import com.place2book.internal.model.BankAccount;
 import com.place2book.internal.model.Case;
 import com.place2book.internal.model.CaseStatus;
 import com.place2book.internal.model.Organizer;
@@ -59,14 +58,15 @@ public class BankStatementService{
         // we found the organizer if there's only a single match
         boolean organizerIdentified = matches.size() == 1 ? true : false;
         if (organizerIdentified) {
-            Long organizerId = matches.getFirst().organizerId();
-            Long eventId = matches.getFirst().eventId();
-            BankAccount acc = p2bRepository.findBankAccountsByOrganizerId(organizerId).getFirst(); // invalid account
-            ensureOrganizerExists(organizerId, acc);
+            PayoutMatch match = matches.getFirst();
+            Long organizerId = match.organizerId();
+            Long eventId = match.eventId();
+            ensureOrganizerExists(organizerId, match);
             
-            newCase.setEventId(String.valueOf(matches.getFirst().eventId()));
+            newCase.setEventId(String.valueOf(eventId));
             newCase.setOrganizerId(String.valueOf(organizerId));
-            buildCase(newCase, String.valueOf(organizerId), String.valueOf(eventId), acc.getAccPrefix(), acc.getAccMain());
+            // the event's own account, as an organizer can have several
+            buildCase(newCase, String.valueOf(organizerId), String.valueOf(eventId), match.accPrefix(), match.accMain());
         } else {
             newCase.setRequiresAction(true);
         }
@@ -79,11 +79,11 @@ public class BankStatementService{
     /*
      * Adds organizer to Spring database, if it doesn't exist already
     */
-    private void ensureOrganizerExists(Long id, BankAccount acc) {
+    private void ensureOrganizerExists(Long id, PayoutMatch match) {
         if (bankStatementRepository.organizerExistsById(String.valueOf(id))) { return; }
         Organizer o = p2bRepository.findOrganizerById(id).get();
-        o.setAccPrefix(acc.getAccPrefix());
-        o.setAccMain(acc.getAccMain());
+        o.setAccPrefix(match.accPrefix());
+        o.setAccMain(match.accMain());
         bankStatementRepository.insert(o);
     }
     
