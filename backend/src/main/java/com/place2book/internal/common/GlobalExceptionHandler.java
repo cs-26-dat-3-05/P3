@@ -1,7 +1,5 @@
 package com.place2book.internal.common;
 
-// https://www.baeldung.com/exception-handling-for-rest-with-spring
-
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.place2book.internal.common.exceptions.NotFoundException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -19,17 +17,16 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Converts exceptions thrown in the controllers to error responses for the frontend
+ *
+ * @see <a href="https://www.baeldung.com/exception-handling-for-rest-with-spring">Baeldung guide</a>
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     /**
-     * Handles {@link NotFoundException} and returns 404 Not Found.
-     * <p>
-     * The exception message is sent to the client as {@code detail}, so it should
-     * describe what was not found, e.g. "Organizer with id 42 not found".
-     *
-     * @param ex the exception thrown when a requested resource does not exist
-     * @return a {@link ProblemDetail} with status 404
+     * Returns 404 Not Found with the exception message
      */
     @ExceptionHandler(NotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
@@ -40,18 +37,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     /**
-     * Handles validation errors from {@code @Valid} request bodies and returns 400
-     * Bad Request.
-     * <p>
-     * Collects every field that failed validation into an {@code errors} property,
-     * mapping field name to error message, so the frontend can show each error
-     * next to the right input field.
+     * Returns 400 Bad Request when a {@code @Valid} request body is invalid
      *
-     * @param ex      the exception thrown by Spring when validation fails
-     * @param headers not used
-     * @param status  not used
-     * @param request not used
-     * @return a {@link ProblemDetail} with status 400 and an {@code errors} map
+     * @return a {@link ProblemDetail} with an {@code errors} map from field name to error message
      */
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
@@ -74,16 +62,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     /**
-     * Handles {@link Exception} and returns 500 Internal Server Error.
-     * <p>
-     * Acts as a catch-all for any exception that does not have a more specific
-     * handler.
-     * The client always receives a generic message, never the exception message or
-     * stack trace.
-     * The full error is logged on the server instead.
-     *
-     * @param ex the exception thrown when an unexpected error occurs
-     * @return a {@link ProblemDetail} with status 500 and a generic message
+     * Returns 500 Internal Server Error for all other exceptions. The error is logged and
+     * the client only gets a generic message so confidential details arent leaked to the client
      */
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
