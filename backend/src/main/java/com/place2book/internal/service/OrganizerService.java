@@ -13,6 +13,9 @@ import com.place2book.internal.model.Organizer;
 
 import org.springframework.stereotype.Service;
 
+/**
+ * Looks up organizers in Place2Book
+ */
 @Service
 public class OrganizerService {
 
@@ -22,6 +25,11 @@ public class OrganizerService {
         this.place2BookClient = place2BookClient;
     }
 
+    /**
+     * Returns an organizer with their bank accounts and events
+     *
+     * @throws NotFoundException if the organizer does not exist
+     */
     public OrganizerDto getOrganizer(Long organizerId) {
         Organizer organizer = place2BookClient.getOrganizer(organizerId)
                 .orElseThrow(() -> new NotFoundException("Organizer with id " + organizerId + " not found"));

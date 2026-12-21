@@ -8,7 +8,6 @@ import java.util.UUID;
 import com.place2book.internal.common.exceptions.NotFoundException;
 import com.place2book.internal.dto.SendMailRequest;
 import com.place2book.internal.model.Case;
-import com.place2book.internal.model.CaseLog;
 import com.place2book.internal.model.CaseStatus;
 import com.place2book.internal.model.Mail;
 import com.place2book.internal.model.Mail.direction;
@@ -25,6 +24,9 @@ import org.springframework.stereotype.Service;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 
+/**
+ * Sends mails on cases and saves them
+ */
 @Service
 public class EmailService {
     @Value("${app.mail.from}")
@@ -40,15 +42,24 @@ public class EmailService {
         this.caseService = caseService;
     }
 
+    /**
+     * Creates a unique Message-ID used to match replies to the case
+     */
     private String generateMessageId(long caseId) {
         return "<case-%d.%s@place2book.dk>".formatted(caseId, UUID.randomUUID().toString());
     }
 
+    /**
+     * Returns all mails on a case, oldest first
+     */
     public List<Mail> getMails(Long caseId) {
         return mailRepo.findMailThreadByCaseId(caseId);
     }
 
     /**
+     * Sends a mail and saves it on the case
+     *
+     * @return the saved mail, with status FAIL if it couldn't be sent
      * @throws NotFoundException if the case does not exist
      */
     public Mail sendMail(Long caseId, SendMailRequest req) {
@@ -82,9 +93,11 @@ public class EmailService {
         }
     }
 
+    /**
+     * Builds the mail that asks the organizer for new bank details
+     */
     private Mail buildBbanRequestMail(Case _case) {
         Mail mail = new Mail();
-        // måske refactor så db ikke kaldes
         Organizer o = mailRepo.findOrganizerById(_case.getOrganizerId())
                 .orElseThrow(() -> new NotFoundException("Organizer with id " + _case.getOrganizerId() + " not found"));
         mail.setCaseId(_case.getId());
@@ -109,8 +122,11 @@ public class EmailService {
         return mail;
     }
 
-    /*
-     * builds mail to send, attempts to send mail, and saves in db
+    /**
+     * Asks the organizer of a case for new bank details by mail and saves the mail
+     *
+     * @return the saved mail, with status FAIL if it couldn't be sent
+     * @throws RuntimeException if the case isn't waiting for new bank details
      */
     public Mail requestBbanByMail(Case _case) {
         if (!caseHasCorrectStatus(_case)) {
@@ -137,15 +153,24 @@ public class EmailService {
         }
     }
 
+    /**
+     * Checks if the case is waiting for new bank details
+     */
     private boolean caseHasCorrectStatus(Case _case) {
         return _case.getStatus() == CaseStatus.ORGANIZER_IDENTIFIED
                 || _case.getStatus() == CaseStatus.BANK_DETAILS_REQUESTED;
     }
 
+    /**
+     * Finds the newest open case of the organizer with the given email
+     */
     public Optional<Long> findCaseIdByMail(String mail) {
         return mailRepo.findCaseIdByMail(mail);
     }
 
+    /**
+     * Finds the case of the mail with the given Message-ID
+     */
     public Optional<Long> findCaseIdByMessageId(String messageId) {
         return mailRepo.findCaseIdByMessageId(messageId);
     }

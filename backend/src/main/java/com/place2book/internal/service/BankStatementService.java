@@ -17,6 +17,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+/**
+ * Imports returned payouts from the bank and creates a case for each of them
+ */
 @Service
 public class BankStatementService{
     private final BankStatementRepository bankStatementRepository;
@@ -31,6 +34,9 @@ public class BankStatementService{
         this.caseService = caseS;
     }
     
+    /**
+     * Keeps the returned payouts that haven't been imported before
+     */
     private List<BankTransactionDto> filterTransactions(List<BankTransactionDto> transactions) {
         List<BankTransactionDto> filtered = new ArrayList<>();
         for (BankTransactionDto tx : transactions) {
@@ -45,6 +51,10 @@ public class BankStatementService{
         return filtered;
     }
     
+    /**
+     * Saves a transaction and creates a case for it. The case requires action if the organizer
+     * couldn't be identified
+     */
     private void importTransaction(BankTransactionDto tx, Long statementId) {
         Long txId = bankStatementRepository.insertTransaction(transaction(tx, statementId));
         
@@ -54,7 +64,7 @@ public class BankStatementService{
         newCase.setTransactionId(txId);
         newCase.setAmount(tx.amount());
         
-        // we found the organizer if there's only a single match
+        // the organizer is only known if exactly one event matches
         boolean organizerIdentified = matches.size() == 1 ? true : false;
         if (organizerIdentified) {
             PayoutMatch match = matches.getFirst();
@@ -75,9 +85,9 @@ public class BankStatementService{
         }
     }
     
-    /*
-     * Adds organizer to Spring database, if it doesn't exist already
-    */
+    /**
+     * Copies the organizer from Place2Book to our own database if it isn't there already
+     */
     private void ensureOrganizerExists(Long id, PayoutMatch match) {
         if (bankStatementRepository.organizerExistsById(String.valueOf(id))) { return; }
         Organizer o = p2bRepository.findOrganizerById(id).get();
@@ -86,6 +96,9 @@ public class BankStatementService{
         bankStatementRepository.insert(o);
     }
     
+    /**
+     * Sets the organizer, event and rejected account of a case
+     */
     private void buildCase(Case c, String organizerId, String eventId, String regNo, String accNo) {
         c.setOrganizerId(organizerId);
         c.setEventId(eventId);
@@ -93,6 +106,9 @@ public class BankStatementService{
         c.setRejectedAccountNumber(accNo);
     }
     
+    /**
+     * Imports all new returned payouts as one bank statement. If one fails, none of them are saved
+     */
     @Transactional
     public void importReturnedPayouts(List<BankTransactionDto> transactions) {
         List<BankTransactionDto> filtered = filterTransactions(transactions);
@@ -108,7 +124,9 @@ public class BankStatementService{
         }
     }
 
-    // Helper for setting all transaction values in the record
+    /**
+     * Maps a transaction from the bank to the model saved in the database
+     */
     private Transaction transaction(BankTransactionDto dto, long statementId){
 
         Transaction tx = new Transaction();

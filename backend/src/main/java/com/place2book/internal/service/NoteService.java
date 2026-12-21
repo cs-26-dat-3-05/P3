@@ -10,6 +10,9 @@ import com.place2book.internal.repository.NoteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Creates, reads and deletes notes on cases
+ */
 @Service
 public class NoteService {
     private final NoteRepository noteRepository;
@@ -21,7 +24,7 @@ public class NoteService {
     }
 
     /**
-     * @return the notes of the case with the newest first
+     * @return the notes of the case, newest first
      * @throws NotFoundException if the case does not exist
      */
     public List<Note> findByCaseId(long caseId) {
@@ -30,10 +33,8 @@ public class NoteService {
     }
 
     /**
-     * Adds a note to a case.
+     * Adds a note to a case
      *
-     * @param caseId    the case the note belongs to
-     * @param text      the content of the note
      * @param createdBy who wrote the note
      * @return the created note with its id and createdAt
      * @throws NotFoundException if the case does not exist
@@ -50,6 +51,8 @@ public class NoteService {
     }
 
     /**
+     * Deletes a note
+     *
      * @throws NotFoundException if the note does not exist
      */
     public void delete(long id) {
@@ -58,6 +61,9 @@ public class NoteService {
         }
     }
 
+    /**
+     * @throws NotFoundException if the case does not exist
+     */
     private void requireCase(long caseId) {
         if (caseRepository.findById(caseId).isEmpty()) {
             throw new NotFoundException("Case with id " + caseId + " not found");

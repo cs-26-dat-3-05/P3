@@ -12,6 +12,9 @@ import com.place2book.internal.repository.CaseRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Creates and reads cases, and changes their status
+ */
 @Service
 public class CaseService {
     private final CaseRepository caseRepository;
@@ -23,7 +26,7 @@ public class CaseService {
     }
 
     /**
-     * Finds cases by newest first. If a filter is null it will be ignored
+     * Finds cases - newest first
      */
     public List<Case> findAll(CaseStatus status, String organizerId) {
         return caseRepository.findAll(status, organizerId);
@@ -38,8 +41,7 @@ public class CaseService {
     }
 
     /**
-     * Creates a case with status {@link CaseStatus#REGISTERED} and writes the
-     * first entry in its history.
+     * Creates a case with status REGISTERED and writes the first entry in its history
      *
      * @param newCase     the case to create, its id, status and createdAt are ignored
      * @param performedBy who created the case, or null if unknown
@@ -54,7 +56,7 @@ public class CaseService {
     }
 
     /**
-     * Changes the status of a case and writes the change to its history.
+     * Changes the status of a case and writes the change to its history
      *
      * @param performedBy who changed the status, or null if unknown
      * @return the updated case
@@ -78,6 +80,9 @@ public class CaseService {
         return caseLogRepository.findByCaseId(id);
     }
 
+    /**
+     * Writes an entry in the history of a case
+     */
     private void log(long caseId, CaseStatus status, String performedBy) {
         CaseLog entry = new CaseLog();
         entry.setCaseId(caseId);
