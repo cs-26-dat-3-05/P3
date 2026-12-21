@@ -54,7 +54,7 @@ public class BankStatementRepository{
         return jdbc.sql("""
             INSERT INTO organizers (id, name, email, contact, phone, registration_number, account_number)
                  VALUES (:id, :name, :email, :contact, :phone, :registration_number, :account_number)
-                 RETURNING (id, name, email, contact, phone, registration_number, account_number)
+                 RETURNING id, name, email, contact, phone, registration_number, account_number
             """)
             .param("id", o.getId())
             .param("name", o.getName())
@@ -66,7 +66,7 @@ public class BankStatementRepository{
             .query(Organizer.class)
                  .single();
     }
-    
+        
     // Primary key stays out as its the PK
     // Now for createdAt 
     public long insertTransaction(Transaction tx){
