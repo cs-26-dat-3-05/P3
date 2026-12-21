@@ -1,5 +1,6 @@
 import type { Case } from "../api/cases";
 
+/** The step number and the text shown for each status. Must match CaseStatus in the backend */
 export const STATUS_MAP: Record<
   Case["status"],
   { step: number; label: string }

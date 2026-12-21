@@ -5,6 +5,7 @@ import { Heading } from "./style";
 import { useAuth } from "../../AuthContextProvider";
 import { authApi } from "../../api/auth";
 
+/** The dashboard with key figures and all cases */
 export function OverviewPage() {
   const navigate = useNavigate();
 

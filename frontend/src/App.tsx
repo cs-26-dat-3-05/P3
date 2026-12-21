@@ -6,7 +6,6 @@ import Login from "./pages/LoginPage/Login";
 import AuthContextProvider from "./AuthContextProvider";
 import ProtectedRoutes from "./ProtectedRoutes";
 
-
 export default function App() {
   return (
     <>
@@ -15,8 +14,22 @@ export default function App() {
         <AuthContextProvider>
           <Routes>
             <Route path="/" element={<Login />}></Route>
-            <Route path="/dashboard" element={<ProtectedRoutes><OverviewPage /></ProtectedRoutes>} />
-            <Route path="/cases/:caseId" element={<ProtectedRoutes><CasePage /></ProtectedRoutes>} />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoutes>
+                  <OverviewPage />
+                </ProtectedRoutes>
+              }
+            />
+            <Route
+              path="/cases/:caseId"
+              element={
+                <ProtectedRoutes>
+                  <CasePage />
+                </ProtectedRoutes>
+              }
+            />
           </Routes>
         </AuthContextProvider>
       </main>

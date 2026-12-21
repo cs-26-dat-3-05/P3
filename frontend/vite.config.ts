@@ -1,8 +1,8 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
 
-
-const apiTarget = process.env.VITE_API_PROXY_TARGET ?? 'http://localhost:8080'
+// The backend that requests to /api are sent to
+const apiTarget = process.env.VITE_API_PROXY_TARGET ?? "http://localhost:8080";
 
 export default defineConfig({
   plugins: [react()],
@@ -11,9 +11,12 @@ export default defineConfig({
     port: 5173,
     // File watching through a Docker volume does not always pick up changes
     // (especially on Windows), so polling can be switched on with an env var.
-    watch: process.env.VITE_USE_POLLING === 'true' ? { usePolling: true } : undefined,
+    watch:
+      process.env.VITE_USE_POLLING === "true"
+        ? { usePolling: true }
+        : undefined,
     proxy: {
-      '/api': { target: apiTarget, changeOrigin: true },
+      "/api": { target: apiTarget, changeOrigin: true },
     },
   },
-})
+});

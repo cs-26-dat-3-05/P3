@@ -41,7 +41,7 @@ const STATUSES_BEFORE_BANK_DETAILS: Case["status"][] = [
   "BANK_DETAILS_REQUESTED",
 ];
 
-// danske banke konti har alle et regnr på 4 cifre og kontonr på max 10 cifre.
+// Danish accounts have a 4 digit registration number and an account number of up to 10 digits
 const REG_NR_LENGTH = 4;
 const ACCOUNT_NR_MAX_LENGTH = 10;
 
@@ -60,6 +60,7 @@ const SANITIZERS: Partial<
   correctAccountNumber: sanitizeAccountNumber,
 };
 
+/** Removes invalid characters if the field is part of the account */
 const sanitizeField = (field: keyof UpdateCaseDetails, value: string) =>
   SANITIZERS[field]?.(value) ?? value;
 
@@ -71,6 +72,7 @@ const sanitizeDraft = (draft: UpdateCaseDetails): UpdateCaseDetails => ({
   correctAccountNumber: sanitizeAccountNumber(draft.correctAccountNumber),
 });
 
+/** Returns an error message, or null if the account is valid */
 const validateAccountFields = (draft: UpdateCaseDetails): string | null => {
   const reg = draft.correctRegistrationNumber;
   const account = draft.correctAccountNumber;
@@ -84,6 +86,7 @@ const validateAccountFields = (draft: UpdateCaseDetails): string | null => {
   return null;
 };
 
+/** The page for a single case, including the dialog for editing its details */
 export default function CasePage() {
   const { caseId } = useParams();
   const id = Number(caseId);
@@ -104,6 +107,7 @@ export default function CasePage() {
   const updateStatus = useUpdateCaseStatus(id);
   const { notes } = useNotes(id);
 
+  // fills in saved values that load after the dialog is opened, but keeps what the user has typed
   useEffect(() => {
     if (!editing || !caseData || detailsLoading || organizerLoading) return;
     setDraft((current) => {
@@ -180,7 +184,7 @@ export default function CasePage() {
         const hasBankDetails = Boolean(
           cleaned.correctRegistrationNumber && cleaned.correctAccountNumber,
         );
-        // opdater ikke status hvis case status er retransfered
+        // don't move the case back if it's already past this step
         const shouldAdvance =
           hasBankDetails &&
           STATUSES_BEFORE_BANK_DETAILS.includes(caseData.status);

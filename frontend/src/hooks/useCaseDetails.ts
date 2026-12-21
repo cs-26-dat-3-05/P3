@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { casesApi, type UpdateCaseDetails } from "../api/cases";
 
+/** Fetches the corrected details of a case */
 export function useCaseDetails(caseId: number) {
   const { data, isLoading, error } = useQuery({
     queryKey: ["cases", caseId, "details"],
@@ -12,6 +13,7 @@ export function useCaseDetails(caseId: number) {
   return { details: data ?? null, loading: isLoading, error };
 }
 
+/** Saves the corrected details of a case and fetches them again */
 export function useUpdateCaseDetails(caseId: number) {
   const queryClient = useQueryClient();
 

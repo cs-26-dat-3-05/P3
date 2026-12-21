@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { organizerApi } from "../api/organizer";
 
+/** Fetches an organizer from Place2Book, unless the id is missing */
 export function useOrganizer(organizerId: string | null | undefined) {
   // Number(null) is 0, so a missing id has to be handled first
   const id = organizerId ? Number(organizerId) : NaN;

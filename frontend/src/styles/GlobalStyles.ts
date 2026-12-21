@@ -1,22 +1,11 @@
 import { createGlobalStyle } from "styled-components";
 
-/*
- * HOW TO USE
+/**
+ * Shared styles for the whole app
  *
- * Farver / variabler:
- *   color: var(--primary-color);
- *   border: var(--border);
- *
- * Global klasse i TSX:
- *   <div className="box">...</div>
- *
- * Global klasse på styled-component:
- *   const Card = styled.div.attrs({ className: "box" })`...`;
- *
- * Side wrapper med padding
- *   <main className="page">...</main>
- *
- * Klasser: box, label
+ * Variables: color: var(--primary-color);
+ * Classes (box and label): <div className="box">
+ * Classes on a styled component: styled.div.attrs({ className: "box" })`...`
  */
 
 const GlobalStyles = createGlobalStyle`

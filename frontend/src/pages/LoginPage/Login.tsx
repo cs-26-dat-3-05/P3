@@ -1,5 +1,6 @@
 import { authApi } from "../../api/auth";
 
+/** The login page */
 export default function Login(){
     return (
         <>
