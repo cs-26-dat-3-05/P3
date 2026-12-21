@@ -9,14 +9,12 @@ import com.place2book.internal.service.EmailService;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import tools.jackson.core.JacksonException;
-//import com.fasterxml.jackson.databind.JsonNode;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -28,16 +26,17 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+/**
+ * Reads and deletes mails through the HTTP API of MailHog
+ */
 @Component
 public class MailHogClient implements MailInboxClient {
-    @Value("${app.mail.from}") private String mail;
-    
     private final RestClient restClient;
     private final EmailService mailService;
     
     private static final Logger log = LoggerFactory.getLogger(MailHogClient.class);
     
-    // MailHog ids of mails that could not be processed, kept until restart
+    // MailHog ids of mails that couldn't be processed
     private final Set<String> failedMailHogIds = ConcurrentHashMap.newKeySet();
     
     public MailHogClient(EmailService mailService, @Value("${spring.mail.base-url}") String baseUrl) {
@@ -47,6 +46,11 @@ public class MailHogClient implements MailInboxClient {
             .build();
     }
     
+    /**
+     * Deletes a mail from MailHog
+     *
+     * @param mailhogId MailHog id of the mail
+     */
     public ResponseEntity<Void> deleteMail(String mailhogId) {
         return restClient.delete()
             .uri("/api/v1/messages/" + mailhogId)
@@ -61,6 +65,11 @@ public class MailHogClient implements MailInboxClient {
                 .toEntity(String.class);
     }
     
+    /**
+     * Mails sent by us and mails without a matching case are skipped
+     *
+     * @throws NotFoundException if MailHog answers with a success status other than 200
+     */
     public void fetchMails(List<Mail> mails) {
         ResponseEntity<String> mailsJson = getMails();
         if (!(mailsJson.getStatusCode().equals(HttpStatus.OK))) {
@@ -78,13 +87,13 @@ public class MailHogClient implements MailInboxClient {
         for (JsonNode item : node.path("items")) {
             String mailHogId = item.path("ID").asString();
             if (failedMailHogIds.contains(mailHogId)) {
-                // already failed and logged once, don't retry it on every poll
+                // already logged
                 continue;
             }
             try {
                 String domain = item.path("From").path("Domain").asString();
                 if (domain.equals("place2book.dk")) {
-                    // skip mails sent by us
+                    // sent by us
                     continue;
                 }
                 
@@ -92,7 +101,7 @@ public class MailHogClient implements MailInboxClient {
                 String from = firstHeader(headers, "From");
                 Optional<Long> caseIdOptional = findCaseId(headers, from);
                 if (caseIdOptional.isEmpty()) {
-                    // skip mails not associated with an open case
+                    // not related to a case
                     continue;
                 }
                 
@@ -105,8 +114,8 @@ public class MailHogClient implements MailInboxClient {
     }
     
     /**
-     * Finds the case a mail belongs to: the case of the mail it replies to if
-     * known, otherwise the newest open case of the sender
+     * Finds the case a mail belongs to: the case of the mail it replies to if known,
+     * otherwise the sender's newest open case
      */
     private Optional<Long> findCaseId(JsonNode headers, String from) {
         String inReplyTo = firstHeader(headers, "In-Reply-To");
@@ -120,13 +129,16 @@ public class MailHogClient implements MailInboxClient {
     }
     
     /**
-     * Returns the first value of a header, or null if the mail doesn't have it
+     * Returns the first value of a header or null if the mail doesn't have it.
      */
     private String firstHeader(JsonNode headers, String name) {
         JsonNode values = headers.path(name);
         return values.isArray() && !values.isEmpty() ? values.get(0).asString() : null;
     }
     
+    /**
+     * Maps a MailHog message to an incoming {@link Mail} on the given case.
+     */
     private Mail createMail(JsonNode item, Long caseId) {
         Mail mail = new Mail();
         
@@ -135,7 +147,7 @@ public class MailHogClient implements MailInboxClient {
         JsonNode headers = item.path("Content").path("Headers");
         
         mail.setCaseId(caseId);
-        // both might be missing, e.g. In-Reply-To if it's the first mail in a thread
+        // null if the header is missing, e.g. In-Reply-To on the first mail in a thread
         mail.setMessageId(firstHeader(headers, "Message-ID"));
         mail.setInReplyTo(firstHeader(headers, "In-Reply-To"));
         mail.setRecipient(item.path("Raw").path("To").get(0).asString());
@@ -152,6 +164,9 @@ public class MailHogClient implements MailInboxClient {
         return mail;
     }
     
+    /**
+     * Converts MailHog's timestamp to Danish local time.
+     */
     private LocalDateTime convertToLocalDateTime(String mailhogTime) {
         return Instant.parse(mailhogTime)
             .atZone(ZoneId.of("Europe/Copenhagen"))

@@ -52,10 +52,10 @@ place2book:
 
 # Danske Bank. In development this points at the bank's mock service.
 danske-bank:
-  # TODO: Copy the exact base URL from the Danske Bank Developer Portal
-  # (Account Transaction & Balance API -> View Specification -> Mock Service).
-  transactions-base-url: ${DANSKE_BANK_TRANSACTIONS_BASE_URL:https://mock-api.danskebank.com/mock/sandbox/1.6.0/account-transaction-and-balance-api/v1/account-transaction-service}
-  poll-interval: 20000
+  transactions-base-url: ${DANSKE_BANK_TRANSACTIONS_BASE_URL:https://mock-api.danskebank.com/mock/sandbox/1.6.1/account-transaction-balance-api/v1/account-transaction-service}
+  account-id: ${DANSKE_BANK_ACCOUNT_ID:e03ef874-b6c5-5dbf-ac63-eae96984de22}
+  booking-date-from: "${DANSKE_BANK_BOOKING_DATE_FROM:2025-10-10}"
+  poll-interval: 900000 # 15 minutes
 
 app:
   mail:

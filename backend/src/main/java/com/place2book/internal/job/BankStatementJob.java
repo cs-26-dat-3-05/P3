@@ -28,24 +28,20 @@ public class BankStatementJob {
     }
     
     /**
-    * Schedueles the API call that fetches transactions that has been returned 
-    *
-    * The schedueled API call can be configured by the fixedDelay property. 
-    * fixedDelay makes sure that there is for now 15 minutes (900000 miliseconds), 
-    * between each API call.
-    * 
-    **/
+     * Fetches returned transactions from the bank and imports them. Runs again
+     * {@code danske-bank.poll-interval} milliseconds after the previous run finished.
+     */
     @Scheduled(fixedDelayString =  "${danske-bank.poll-interval}")
     public void ScheduledBankStatement(){
         try{
-            TransactionResponse response = this.apiInitiator.ReturnedTransactions();
+            TransactionResponse response = this.apiInitiator.returnedTransactions();
             logger.debug(response.toString());
 
             List<BankTransactionDto> dtos = new ArrayList<>();
             for (TransactionResponse.Transaction t : response.transactions()){
                 try{
                 dtos.add(toDto(t));
-                logger.debug("Transaction to be processed: ", dtos.getLast().toString());
+                logger.debug("Transaction to be processed: {}", dtos.getLast());
                 } catch(Exception e){
                     logger.error("Skipped a bank transaction that couldnt be read " + e);
                 }
@@ -72,13 +68,6 @@ public class BankStatementJob {
          */
         String ulid = href.substring(Math.max(href.lastIndexOf('/'), href.lastIndexOf('=')) + 1);
 
-        // To ensure it doesnt crash with no bban we just set it to NULL in the ternary
-        String bban = t.creditorAccount() != null ? t.creditorAccount().bban() : null;
-        // Substring of bban - first 4 characters given we actually get a bban and its longer than 4 chars. Account number takes all chars after reg
-        
-        //String registrationNumber = bban != null && bban.length() > 4 ? bban.substring(0, 4) : null;
-        //String accountNumber = bban != null && bban.length() > 4 ? bban.substring(4) : null;
-
         // We join together the strings of remittance text thats in an array to a single string
         String remittanceText = t.remittanceInformationUnstructured() != null
         ? String.join(" ", t.remittanceInformationUnstructured())
@@ -92,10 +81,7 @@ public class BankStatementJob {
                 t.transactionAmount().amount(),
                 t.transactionAmount().currency(),
                 remittanceText,
-                t.bankTransactionCode()
-                // registrationNumber,
-                // accountNumber
-            );
+                t.bankTransactionCode());
     }
 
 

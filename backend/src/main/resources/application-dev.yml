@@ -8,6 +8,7 @@ spring:
 
 danske-bank:
   mock-file: danske-mock.json
+  poll-interval: 20000 # 20 seconds
 
 logging:
   level:
