@@ -7,6 +7,9 @@ import com.place2book.internal.model.CaseLog;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+/**
+ * Reads and saves the status history of cases
+ */
 @Repository
 public class CaseLogRepository {
     private static final String COLUMNS = "id, case_id, status, performed_by, created_at";
@@ -18,7 +21,7 @@ public class CaseLogRepository {
     }
 
     /**
-     * Inserts the entry and returns it with the id and createdAt attributes
+     * Inserts the entry and returns it with id and createdAt
      */
     public CaseLog insert(CaseLog entry) {
         return jdbc.sql("""
@@ -33,7 +36,7 @@ public class CaseLogRepository {
     }
 
     /**
-     * Finds the history of a case and returns the oldest entry first.
+     * Finds the history of a case - oldest entry first
      */
     public List<CaseLog> findByCaseId(long caseId) {
         return jdbc.sql("SELECT " + COLUMNS + " FROM case_log WHERE case_id = ? ORDER BY created_at, id")

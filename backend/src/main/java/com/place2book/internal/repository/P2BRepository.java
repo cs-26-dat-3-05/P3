@@ -14,6 +14,9 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+/**
+ * Reads organizers, bank accounts and events from the Place2Book mock database
+ */
 @Repository
 public class P2BRepository {
     private JdbcClient jdbc;
@@ -45,9 +48,10 @@ public class P2BRepository {
                 .list();
     }
 
-    // "Grabs" all matching event ids with organizer ids and the organizer bank account used for that event (reg/account nr.) chosen by amount and date interval
-    // Then given the parameters amount, bookingdate -2 it finds whatever set of events matches that. 
-    // 0 or 2+ matches are handled in bankStatement service
+    /**
+     * Finds the events a returned payout could come from: same amount, and paid out on the booking date
+     * or up to 2 days before
+     */
     public List<PayoutMatch> findPayoutMatches(BigDecimal amount, LocalDate bookingDate){
                 return jdbc.sql("""
             SELECT e.organizer_id, e.id AS event_id,

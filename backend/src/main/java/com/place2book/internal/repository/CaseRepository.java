@@ -11,6 +11,9 @@ import com.place2book.internal.model.CaseStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+/**
+ * Reads and saves cases
+ */
 @Repository
 public class CaseRepository {
     // Case columns + organizer name. c = cases, o = organizers
@@ -29,6 +32,9 @@ public class CaseRepository {
         this.jdbc = jdbc;
     }
 
+    /**
+     * Finds cases - newest first
+     */
     public List<Case> findAll(CaseStatus status, String organizerId) {
         StringBuilder sql = new StringBuilder(SELECT_WITH_ORGANIZER + " WHERE 1 = 1");
         Map<String, Object> params = new HashMap<>();
@@ -57,7 +63,7 @@ public class CaseRepository {
     }
 
     /**
-     * Inserts the case and returns it with id, createdAt and organizerName set.
+     * Inserts the case and returns it with id, createdAt and organizerName set
      */
     public Case insert(Case newCase) {
         long id = jdbc.sql("""

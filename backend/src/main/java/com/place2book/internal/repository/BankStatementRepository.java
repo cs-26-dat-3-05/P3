@@ -1,5 +1,4 @@
 package com.place2book.internal.repository;
-import java.util.Optional;
 
 import com.place2book.internal.model.Organizer;
 import com.place2book.internal.model.Transaction;
@@ -7,6 +6,9 @@ import com.place2book.internal.model.Transaction;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+/**
+ * Saves bank statements, their transactions and the organizers they belong to
+ */
 @Repository
 public class BankStatementRepository{
 
@@ -16,8 +18,9 @@ public class BankStatementRepository{
         this.jdbc = jdbc;
     }
 
-    // Method for writing the bankstatement into sql and then getting the id back.
-    // Single and long just means we expect a single number from the id in bankstatement table
+    /**
+     * Creates an empty bank statement and returns its id
+     */
     public long insertBankStatement(){
         return jdbc.sql("INSERT INTO bank_statement DEFAULT VALUES RETURNING id")
         .query(Long.class)
@@ -35,7 +38,9 @@ public class BankStatementRepository{
                 .single();
     }
 
-    // Since ulid is not generated (UNIQUE) in v1 we make a check if the row we insert has a ulid thats already in the table transaction
+    /**
+     * Checks if a transaction has already been imported
+     */
     public boolean existsByUlid(String ulid){
         return jdbc.sql("SELECT EXISTS (SELECT 1 FROM transactions WHERE ulid = ?)")
             .param(ulid)
@@ -50,6 +55,9 @@ public class BankStatementRepository{
             .single();
     }
     
+    /**
+     * Saves an organizer from Place2Book in our own database
+     */
     public Organizer insert(Organizer o) {
         return jdbc.sql("""
             INSERT INTO organizers (id, name, email, contact, phone, registration_number, account_number)
@@ -67,8 +75,9 @@ public class BankStatementRepository{
                  .single();
     }
         
-    // Primary key stays out as its the PK
-    // Now for createdAt 
+    /**
+     * Saves a transaction and returns its id
+     */
     public long insertTransaction(Transaction tx){
         return jdbc.sql("""
             INSERT INTO transactions (ulid, bank_statement_id, booking_date, amount, currency, remittance_text, created_at)

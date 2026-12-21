@@ -11,6 +11,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+/**
+ * Reads and saves the mails on cases, and finds the cases mails belong to
+ */
 @Repository
 public class EmailRepository {
     @Value("${app.job.mail-interval}")
@@ -25,6 +28,9 @@ public class EmailRepository {
 
     private final String COLUMNS = "id, case_id, message_id, in_reply_to, sender, direction, subject, body, recipient, created_at, sent_at, status AS mail_status";
     
+    /**
+     * Finds all mails on a case - oldest first
+     */
     public List<Mail> findMailThreadByCaseId(Long caseId) {
         return jdbc.sql("SELECT " + COLUMNS + " FROM mails WHERE case_id = ? ORDER BY created_at")
             .param(caseId)
@@ -42,10 +48,8 @@ public class EmailRepository {
     
   
     /**
-     * Finds cases that should get a BBAN request mail: cases with status
-     * ORGANIZER_IDENTIFIED or BANK_DETAILS_REQUESTED that have not had a
-     * successful mail within the last {@code app.job.mail-interval}, and no
-     * failed mail within the last {@code app.job.mail-retry-interval}.
+     * Finds cases that are missing new bank details and are due for a mail. A case is skipped if a
+     * mail was sent within {@code app.job.mail-interval} or failed within {@code app.job.mail-retry-interval}
      */
     public List<Case> findCasesToMail() {
         return jdbc.sql(
@@ -71,8 +75,9 @@ public class EmailRepository {
             .query(Case.class)
             .list();
     }
+
     /**
-     * Inserts mail into mails table and returns mail
+     * Inserts the mail and returns it with id and createdAt set
      */
     public Mail insert(Mail mail) {
         return jdbc.sql("""
@@ -93,6 +98,9 @@ public class EmailRepository {
                         .single();
                         }
     
+    /**
+     * Checks if a mail has already been saved
+     */
     public boolean existsByMessageId(String messageId) {
         return jdbc.sql("SELECT EXISTS(SELECT 1 FROM mails WHERE message_id = ?)")
             .param(messageId)
@@ -101,8 +109,7 @@ public class EmailRepository {
     }
 
     /**
-     * Finds the case of the mail with the given Message-ID, used to place a reply
-     * (via its In-Reply-To header) in the right case
+     * Finds the case of the mail with the given Message-ID, used to place replies in the right case
      */
     public Optional<Long> findCaseIdByMessageId(String messageId) {
         return jdbc.sql("SELECT case_id FROM mails WHERE message_id = ?")
