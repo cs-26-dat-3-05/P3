@@ -11,6 +11,7 @@ import com.place2book.internal.repository.P2BRepository;
 import com.place2book.internal.model.BankAccount;
 import com.place2book.internal.model.Case;
 import com.place2book.internal.model.CaseStatus;
+import com.place2book.internal.model.Organizer;
 
 import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
@@ -70,13 +71,33 @@ public class BankStatementService{
                         boolean organizerFound = matches.size() == 1;
                         if(organizerFound){
                             PayoutMatch match = matches.get(0);
-                            newCase.setOrganizerId(String.valueOf(match.organizerId()));
+                            
+                            // find invalid bank account from p2b db
+                            BankAccount account = p2bRepository.findBankAccountsByOrganizerId(
+                                match.organizerId()).get(0);
+
+                            Organizer o = p2bRepository.findOrganizerById(match.organizerId()).get();
+                            
+                            // check wether organizer exists in db already
+                            if (!bankStatementRepository.organizerExistsById(String.valueOf(match.organizerId()))) {
+                                // if not, we insert
+                                o.setAccPrefix(account.getAccPrefix());
+                                o.setAccMain(account.getAccMain());
+                                bankStatementRepository.insert(o);
+                                
+                                newCase.setOrganizerId(o.getId().toString());
+                            } else {
+                                // else set id to pre existing value
+                                newCase.setOrganizerId(String.valueOf(match.organizerId()));
+                            }
+                            
                             newCase.setEventId(String.valueOf(match.eventId()));
                             
-                            BankAccount account = p2bRepository.findBankAccountsByOrganizerId(match.organizerId()).get(0);
-                            log.debug("account number: {}", account.getAccMain());
                             newCase.setRejectedRegistrationNumber(account.getAccPrefix());
                             newCase.setRejectedAccountNumber(account.getAccMain());
+                            
+                            // set updated id for case
+                            newCase.setOrganizerId(String.valueOf(o.getId()));
                         } else {
                             newCase.setRequiresAction(true);
                         }
@@ -88,7 +109,6 @@ public class BankStatementService{
                         }
 
                 }
-
     }
 
     // Helper for setting all transaction values in the record
