@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 
+/**
+ * Endpoints for sending and reading mails on a case
+ */
 @RestController
 @RequestMapping("api/cases")
 class EmailController {
@@ -24,12 +27,20 @@ class EmailController {
         this.mailService = mailService;
     }
 
+    /**
+     * Sends a mail and saves it on the case
+     *
+     * @return the saved mail with status FAIL if it couldn't be sent
+     */
     @PostMapping("/{caseId}/mails")
     public Mail sendMail(@PathVariable Long caseId,
             @Valid @RequestBody SendMailRequest req) {
         return mailService.sendMail(caseId, req);
     }
 
+    /**
+     * Returns all mails on the case - oldest first
+     */
     @GetMapping("/{caseId}/mails")
     public List<Mail> getMails(@PathVariable Long caseId) {
         return mailService.getMails(caseId);

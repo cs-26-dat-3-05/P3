@@ -4,11 +4,13 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 
 @RestController 
 public class AuthController {
+    /**
+     * Tells the frontend if the user is logged in (200) or not (401)
+     */
     @GetMapping("/auth/controller")
     public ResponseEntity<String> getMethodName(Authentication authObject) {
         if(authObject == null || !authObject.isAuthenticated()){

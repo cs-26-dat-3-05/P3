@@ -13,6 +13,10 @@ public class LoginController {
          this.frontendUrl = frontendUrl;
      }
 
+     /**
+      * Redirects to the dashboard. 
+      * In production the user has to log in with Microsoft first
+      */
      @GetMapping("/auth/login")
      public String loginMessage() {
          return "redirect:" + frontendUrl + "/dashboard";

@@ -6,8 +6,8 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * The user who is logged in with SSO (Microsoft Entra ID).
- * Can be used in code using the annotation {@code @AuthenticationPrincipal OidcUser user}.
+ * Reads the name of the user who is logged in with SSO
+ * Controllers get the user with {@code @AuthenticationPrincipal OidcUser user}
  */
 public final class CurrentUser {
 
@@ -17,8 +17,8 @@ public final class CurrentUser {
     }
 
     /**
-     * The name shown in the system, e.g. on notes: the display name from SSO,
-     * otherwise the login (e-mail).
+     * Returns the name shown in the system, e.g. on notes: the display name from SSO,
+     * otherwise the login (e-mail)
      *
      * @throws ResponseStatusException 401 if nobody is logged in
      */
@@ -30,6 +30,9 @@ public final class CurrentUser {
         return name.length() > MAX_NAME_LENGTH ? name.substring(0, MAX_NAME_LENGTH) : name;
     }
 
+    /**
+     * Returns the first value that isn't blank
+     */
     private static String firstWithText(String... values) {
         for (String value : values) {
             if (StringUtils.hasText(value)) {
