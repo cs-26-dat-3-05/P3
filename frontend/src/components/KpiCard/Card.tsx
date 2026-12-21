@@ -28,6 +28,7 @@ const Card = styled.div.attrs({ className: "box" })<{ $highlighted?: boolean }>`
         `}
 `;
 
+/** A single key figure */
 export default function KpiCard({ label, count, highlighted }: KpiCardProps) {
   return (
     <Card $highlighted={highlighted}>

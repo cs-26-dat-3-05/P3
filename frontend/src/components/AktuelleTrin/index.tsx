@@ -54,7 +54,7 @@ const STEP_DEFINITIONS: {
   },
 ];
 
-// get latest entry from case log
+/** Finds the latest time the case got the given status */
 function findLatestEntry(
   history: CaseHistoryEntry[],
   status: Case["status"],
@@ -66,6 +66,7 @@ function findLatestEntry(
     >((latest, entry) => (!latest || entry.createdAt > latest.createdAt ? entry : latest), undefined);
 }
 
+/** Finds the state of each step. The current step is the first one that isn't done */
 function buildSteps(caseData: Case, history: CaseHistoryEntry[]): Step[] {
   const currentStatusStep = STATUS_MAP[caseData.status].step;
   let currentAssigned = false;
@@ -87,7 +88,7 @@ function buildSteps(caseData: Case, history: CaseHistoryEntry[]): Step[] {
     if (isDone) {
       const entry = findLatestEntry(history, def.doneAt);
       if (entry) date = formatDate(entry.createdAt);
-      // step 1 fallback if case log is empty
+      // the first step uses the creation date if the history is empty
       else if (index === 0) date = formatDate(caseData.createdAt);
     }
 
@@ -103,6 +104,7 @@ function buildSteps(caseData: Case, history: CaseHistoryEntry[]): Step[] {
 
 type Props = { caseData: Case };
 
+/** Shows how far a case has come */
 export default function AktuelleTrin({ caseData }: Props) {
   const { history } = useCaseHistory(caseData.id);
 

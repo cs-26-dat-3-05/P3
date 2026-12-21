@@ -92,6 +92,7 @@ interface EmailBoxProps {
   caseId: number;
 }
 
+/** Form for sending a mail on a case */
 function EmailBox({ caseId }: EmailBoxProps) {
   const [to, setTo] = useState("");
   const [subject, setSubject] = useState("");
@@ -99,6 +100,7 @@ function EmailBox({ caseId }: EmailBoxProps) {
 
   const sendMail = useSendMail(caseId);
 
+  // the backend also saves mails that couldn't be sent
   const savedButNotSent = sendMail.data?.mailStatus === "FAIL";
 
   function sendMessageHandler(e: FormEvent<HTMLFormElement>) {

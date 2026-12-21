@@ -21,7 +21,7 @@ const statusText: Record<CaseMailEntry["mailStatus"], string> = {
   RECEIVED: "MODTAGET",
 };
 
-// opdater frontend værdier fra backend
+/** Converts a mail from the backend to the texts shown on the page */
 function toEmailRow(mail: CaseMailEntry): EmailRow {
   return {
     mailType: mail.direction === "OUTGOING" ? "UDGÅENDE" : "INDGÅENDE",
@@ -38,6 +38,7 @@ interface EmailLayoutProps {
   caseId: number;
 }
 
+/** The mail tab of a case: its mails and a form to send a new one */
 function EmailLayout({ caseId }: EmailLayoutProps) {
   const { mails, loading, error } = useMails(caseId);
 

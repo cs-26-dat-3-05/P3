@@ -9,6 +9,7 @@ const KpiRow = styled.div`
   margin-bottom: 24px;
 `;
 
+/** The key figures at the top of the overview */
 export default function KpiCards() {
   const { cases, loading } = useCases();
 

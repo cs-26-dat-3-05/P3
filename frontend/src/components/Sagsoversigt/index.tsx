@@ -27,6 +27,7 @@ import {
 
 const UNKNOWN_ORGANIZER = "Ukendt arrangør";
 
+/** The newest internal note on a case */
 function LatestNoteCell({ caseId }: { caseId: number }) {
   const { notes, loading } = useNotes(caseId);
 
@@ -37,6 +38,7 @@ function LatestNoteCell({ caseId }: { caseId: number }) {
   return <>{latest.text}</>;
 }
 
+/** The table of all cases with search and filters */
 export default function Sagsoversigt() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("alle");
@@ -47,12 +49,12 @@ export default function Sagsoversigt() {
 
   const { cases, loading, error } = useCases();
 
-  // fetches history from cases
+  // the history is used to find the owner of each case
   const historyResults = useQueries({
     queries: cases.map((c) => caseHistoryQuery(c.id)),
   });
 
-  // set owner to last perfomedBy entry from case history
+  // the owner is whoever made the latest status change
   const ownerByCase = new Map<number, string>();
   cases.forEach((c, i) => {
     const history = historyResults[i]?.data ?? [];
