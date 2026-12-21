@@ -128,15 +128,15 @@ class CaseControllerTest {
     }
 
     @Test
-    void changeStatusWhenNotLoggedInIsUnauthorized() throws Exception {
+    void changeStatusWithoutSsoUsesTheDevUser() throws Exception {
         mvc.perform(patch("/api/cases/1/status")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"status": "BANK_DETAILS_REQUESTED"}
                         """))
-            .andExpect(status().isUnauthorized());
+            .andExpect(status().isOk());
 
-        verify(caseService, never()).changeStatus(anyLong(), any(), any());
+        verify(caseService).changeStatus(1, CaseStatus.BANK_DETAILS_REQUESTED, "Dev User");
     }
 
     @Test

@@ -94,15 +94,15 @@ class NoteControllerTest {
     }
 
     @Test
-    void createNoteWhenNotLoggedInIsUnauthorized() throws Exception {
+    void createNoteWithoutSsoUsesTheDevUser() throws Exception {
         mvc.perform(post("/api/cases/1/notes")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"text": "Hej"}
                         """))
-            .andExpect(status().isUnauthorized());
+            .andExpect(status().isCreated());
 
-        verify(noteService, never()).create(anyLong(), any(), any());
+        verify(noteService).create(1, "Hej", "Dev User");
     }
 
     @Test
