@@ -18,9 +18,9 @@ import static org.hamcrest.Matchers.not;
 
 
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.flyway.enabled=false")
 @AutoConfigureMockMvc 
-@ActiveProfiles("dev")
+@ActiveProfiles("prod") // SSO is only required in prod
 public class CSRFcontrollerTest {
 
     @Autowired

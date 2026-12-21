@@ -7,6 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -18,7 +19,10 @@ import com.place2book.internal.controller.CaseController;
 import com.place2book.internal.service.CaseService;
 import com.place2book.internal.service.OrganizerService;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class SecurityConfigTest {
@@ -79,6 +83,22 @@ class SecurityConfigTest {
         
         @Test void apiRequiresAuthentication() throws Exception {
             mvc.perform(get("/api/cases"))
+                .andExpect(status().is3xxRedirection());
+        }
+
+        @Test void createNoteRequiresAuthentication() throws Exception {
+            mvc.perform(post("/api/cases/1/notes")
+                    .with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"text\": \"Hej\"}"))
+                .andExpect(status().is3xxRedirection());
+        }
+
+        @Test void changeStatusRequiresAuthentication() throws Exception {
+            mvc.perform(patch("/api/cases/1/status")
+                    .with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"status\": \"BANK_DETAILS_REQUESTED\"}"))
                 .andExpect(status().is3xxRedirection());
         }
     }
