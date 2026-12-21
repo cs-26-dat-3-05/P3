@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { authApi } from "./api/auth";
 
 type AuthContextType = {
     isAuthenicated: boolean | undefined,
@@ -12,17 +13,7 @@ export default function AuthContextProvider({ children }: { children: ReactNode}
 
     useEffect(()=>{
         async function checkAuth(){
-            const response = await fetch("http://localhost:8080/auth/controller", {
-                credentials: "include"
-            });
-            if(response.status == 200){
-                setisAuthenticated(true)
-                return true;
-            }
-            else{
-                setisAuthenticated(false)
-                return false
-            }
+            setisAuthenticated(await authApi.isLoggedIn());
         }
 
         checkAuth();

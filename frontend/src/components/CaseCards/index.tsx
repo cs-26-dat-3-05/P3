@@ -62,9 +62,9 @@ function buildCards(
         {
           label: "ARRANGØR-ID",
           id: "organizerId",
-          value: caseData.organizerId,
+          value: caseData.organizerId ?? EMPTY,
         },
-        { label: "EVENT-ID", id: "eventId", value: caseData.eventId },
+        { label: "EVENT-ID", id: "eventId", value: caseData.eventId ?? EMPTY },
       ],
     },
     {
@@ -76,7 +76,9 @@ function buildCards(
         {
           label: "FORKERT KONTONUMMER",
           id: "rejectedAccount",
-          value: `${caseData.rejectedRegistrationNumber} / ${caseData.rejectedAccountNumber}`,
+          value: caseData.rejectedAccountNumber
+            ? `${caseData.rejectedRegistrationNumber} / ${caseData.rejectedAccountNumber}`
+            : EMPTY,
         },
         {
           label: "KORREKT KONTONUMMER",
@@ -120,7 +122,7 @@ function buildCards(
 
 export default function CaseCards({ caseData, details }: Props) {
   const { organizer, loading: organizerLoading } = useOrganizer(
-    Number(caseData.organizerId),
+    caseData.organizerId,
   );
   const cards = buildCards(caseData, details, organizer, organizerLoading);
 

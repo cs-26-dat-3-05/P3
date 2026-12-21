@@ -14,6 +14,7 @@ import { useOrganizer } from "../../hooks/useOrganizer";
 import { useUpdateCaseStatus } from "../../hooks/useCaseStatus";
 import { useNotes } from "../../hooks/useNotes";
 import { STATUS_MAP } from "../../constants/caseStatus";
+import { formatOrganizerId } from "../../utils/format";
 import {
   BackLink,
   PageHeader,
@@ -97,7 +98,7 @@ export default function CasePage() {
   const { caseData, loading, error } = useCase(id);
   const { details, loading: detailsLoading } = useCaseDetails(id);
   const { organizer, loading: organizerLoading } = useOrganizer(
-    Number(caseData?.organizerId),
+    caseData?.organizerId,
   );
   const updateDetails = useUpdateCaseDetails(id);
   const updateStatus = useUpdateCaseStatus(id);
@@ -215,7 +216,7 @@ export default function CasePage() {
       <PageHeader>
         <div>
           <CaseMeta>
-            RP-{caseData.organizerId} [ {statusLabel.toUpperCase()} ]
+            {formatOrganizerId(caseData.organizerId)} [ {statusLabel.toUpperCase()} ]
           </CaseMeta>
           <CaseTitle>{caseData.organizerName ?? "Ukendt arrangør"}</CaseTitle>
         </div>

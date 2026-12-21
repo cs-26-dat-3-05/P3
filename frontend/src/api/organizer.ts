@@ -1,10 +1,3 @@
-/**
- * Organizer API – calls to /api/organizers.
- *
- * Usage in components: use the hook `useOrganizer(id)` from hooks/useOrganizer.ts.
- *
- * Interfaces must match the JSON returned by the backend DTOs.
- */
 import { api } from "./client";
 
 export interface BankAccount {
@@ -21,6 +14,7 @@ export interface OrganizerEvent {
   bankAccountId: number;
 }
 
+/** An organizer from Place2Book */
 export interface Organizer {
   id: number;
   name: string;

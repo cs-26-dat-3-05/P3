@@ -82,6 +82,8 @@ services:
     command: sh -c "npm ci && npm run dev"
     environment:
       VITE_API_PROXY_TARGET: http://backend:8080
+      # Address the browser uses for login and logout
+      VITE_BACKEND_URL: ${VITE_BACKEND_URL:-http://localhost:8080}
       VITE_USE_POLLING: ${VITE_USE_POLLING:-false}
     ports:
       - "5173:5173"

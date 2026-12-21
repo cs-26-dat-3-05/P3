@@ -19,7 +19,13 @@ import { useNotes } from "../../hooks/useNotes";
 import { caseHistoryQuery } from "../../hooks/useCaseHistory";
 import { useNavigate } from "react-router";
 import { STATUS_MAP } from "../../constants/caseStatus";
-import { formatAmount, formatDateMonth } from "../../utils/format";
+import {
+  formatAmount,
+  formatDateMonth,
+  formatOrganizerId,
+} from "../../utils/format";
+
+const UNKNOWN_ORGANIZER = "Ukendt arrangør";
 
 function LatestNoteCell({ caseId }: { caseId: number }) {
   const { notes, loading } = useNotes(caseId);
@@ -62,7 +68,7 @@ export default function Sagsoversigt() {
   const visibleCases = cases.filter((item) => {
     const step = STATUS_MAP[item.status]?.step;
     const searchableText =
-      `${item.id} RP-${item.organizerId} ${item.organizerName}`.toLowerCase();
+      `${item.id} ${formatOrganizerId(item.organizerId)} ${item.organizerName ?? UNKNOWN_ORGANIZER}`.toLowerCase();
     const matchesStatus =
       status === "alle" ||
       (status === "kraever_handling"
@@ -168,8 +174,8 @@ export default function Sagsoversigt() {
               >
                 <td>
                   <CaseName>
-                    <b>RP-{item.organizerId}</b>
-                    <span>{item.organizerName}</span>
+                    <b>{formatOrganizerId(item.organizerId)}</b>
+                    <span>{item.organizerName ?? UNKNOWN_ORGANIZER}</span>
                   </CaseName>
                 </td>
                 <td>{formatAmount(item.amount)}</td>

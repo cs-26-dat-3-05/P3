@@ -1,5 +1,6 @@
 import { api } from "./client";
 
+/** A returned payout that has to be paid out again. Fields are null if the organizer is unknown */
 export interface Case {
   id: number;
   status:
@@ -8,17 +9,18 @@ export interface Case {
     | "BANK_DETAILS_REQUESTED"
     | "BANK_DETAILS_RECEIVED"
     | "RETRANSFERRED";
-  organizerId: string;
+  organizerId: string | null;
   organizerName: string | null;
   transactionId: number;
-  eventId: string;
-  rejectedRegistrationNumber: string;
-  rejectedAccountNumber: string;
+  eventId: string | null;
+  rejectedRegistrationNumber: string | null;
+  rejectedAccountNumber: string | null;
   amount: number;
   createdAt: string;
   requiresAction: boolean;
 }
 
+/** An entry in the status history of a case */
 export interface CaseHistoryEntry {
   id: number;
   caseId: number;
@@ -27,6 +29,7 @@ export interface CaseHistoryEntry {
   createdAt: string;
 }
 
+/** The corrected details of a case. Fields are null until they have been entered */
 export interface CaseDetails {
   caseId: number;
   correctRegistrationNumber: string | null;
@@ -36,6 +39,7 @@ export interface CaseDetails {
   phone: string | null;
 }
 
+/** Fields can be empty but not null */
 export interface UpdateCaseDetails {
   correctRegistrationNumber: string;
   correctAccountNumber: string;
@@ -50,8 +54,10 @@ export interface UpdateCaseStatus {
 }
 
 export type MailDirection = "OUTGOING" | "INCOMING";
+/** RECEIVED is used for incoming mails */
 export type MailStatus = "FAIL" | "SUCCESS" | "RECEIVED";
 
+/** A mail sent or received on a case */
 export interface CaseMailEntry {
   id: number;
   caseId: number;
