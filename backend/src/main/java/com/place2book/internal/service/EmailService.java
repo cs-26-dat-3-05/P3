@@ -29,8 +29,11 @@ import jakarta.mail.internet.MimeMessage;
  */
 @Service
 public class EmailService {
-    @Value("${app.mail.from}")
-    private String Place2BookEmail;
+    //private String Place2BookEmail;
+    @Value("${app.mail.from.no-reply}")
+    private String Place2BookMailNoReply;
+    @Value("${app.mail.from.customer-service}")
+    private String Place2BookMailCusomerService;
 
     private final JavaMailSender mailSender;
     private final EmailRepository mailRepo;
@@ -68,7 +71,7 @@ public class EmailService {
         Mail m = new Mail();
         m.setCaseId(caseId);
         m.setMessageId(generateMessageId(caseId));
-        m.setSender(Place2BookEmail);
+        m.setSender(Place2BookMailCusomerService);
         m.setRecipient(req.to());
         m.setSubject(req.subject());
         m.setBody(req.body());
@@ -99,25 +102,26 @@ public class EmailService {
     private Mail buildBbanRequestMail(Case _case) {
         Mail mail = new Mail();
         Organizer o = mailRepo.findOrganizerById(_case.getOrganizerId())
-                .orElseThrow(() -> new NotFoundException("Organizer with id " + _case.getOrganizerId() + " not found"));
+            .orElseThrow(() -> new NotFoundException("Organizer with id " + _case.getOrganizerId() + " not found"));
         mail.setCaseId(_case.getId());
         mail.setMessageId(generateMessageId(_case.getId()));
-        mail.setSender(Place2BookEmail);
+        mail.setSender(Place2BookMailNoReply);
         mail.setDirection(direction.OUTGOING);
         mail.setRecipient(o.getEmail());
         mail.setSubject("Manglende konto nummer");
         mail.setBody(
-                "Hej " + o.getName() + "\n\n"
-                        + "Vi har forsøgt at overføre " + _case.getAmount() + " DKK "
-                        + "til din bankkonto (" + _case.getRejectedRegistrationNumber()
-                        + "-" + _case.getRejectedAccountNumber() + "), men overførslen "
-                        + "er desværre blevet afvist af din bank.\n\n"
-                        + "For at vi kan gennemføre overførslen, bedes du venligst "
-                        + "opdatere dine kontooplysninger under din profil på vores hjemmeside.\n\n"
-                        + "Når dine oplysninger er blevet opdateret, kan vi forsøge "
-                        + "at gennemføre overførslen igen.\n\n"
-                        + "Med venlig hilsen\n"
-                        + "Kundeservice");
+            "Hej " + o.getName() + "\n\n"
+            + "Vi har forsøgt at overføre " + _case.getAmount() + " DKK "
+            + "til din bankkonto (" + _case.getRejectedRegistrationNumber()
+            + "-" + _case.getRejectedAccountNumber() + "), men overførslen "
+            + "er desværre blevet afvist af din bank.\n\n"
+            + "For at vi kan gennemføre overførslen, bedes du venligst "
+            + "opdatere dine kontooplysninger under din profil på vores hjemmeside.\n\n"
+            + "Når dine oplysninger er blevet opdateret, kan vi forsøge "
+            + "at gennemføre overførslen igen.\n\n"
+            + "Hvis du har nogle spørgsmål, ræk venligst ud på kundeservice@place2book.dk\n\n"
+            + "Med venlig hilsen\n"
+            + "Kundeservice");
         mail.setCreatedAt(LocalDateTime.now());
         return mail;
     }
@@ -158,7 +162,7 @@ public class EmailService {
      */
     private boolean caseHasCorrectStatus(Case _case) {
         return _case.getStatus() == CaseStatus.ORGANIZER_IDENTIFIED
-                || _case.getStatus() == CaseStatus.BANK_DETAILS_REQUESTED;
+            || _case.getStatus() == CaseStatus.BANK_DETAILS_REQUESTED;
     }
 
     /**
