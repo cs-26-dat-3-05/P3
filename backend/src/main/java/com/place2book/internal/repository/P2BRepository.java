@@ -3,7 +3,9 @@ package com.place2book.internal.repository;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDate;
 
+import com.place2book.internal.dto.PayoutMatch;
 import com.place2book.internal.model.BankAccount;
 import com.place2book.internal.model.Event;
 import com.place2book.internal.model.Organizer;
@@ -12,6 +14,9 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+/**
+ * Reads organizers, bank accounts and events from the Place2Book mock database
+ */
 @Repository
 public class P2BRepository {
     private JdbcClient jdbc;
@@ -43,21 +48,24 @@ public class P2BRepository {
                 .list();
     }
 
-    public Optional<Organizer> findOrganizerFromBankStatement(long accountPrefix, long accountMain, BigDecimal amount) {
-        return jdbc.sql(
-                """
-                        SELECT o.id, o.name, o.cvr, o.contact, o.email, o.phone
-                        FROM organizer o
-                        JOIN bank_account b ON b.organizer_id = o.id
-                        JOIN event e ON e.organizer_id = o.id
-                        WHERE b.accprefix = :accprefix
-                        AND b.accmain = :accmain
-                        AND e.amount = :amount
-                        """).param("accprefix", String.valueOf(accountPrefix))
-                .param("accmain", String.valueOf(accountMain))
-                .param("amount", amount)
-                .query(Organizer.class)
-                .optional();
-        // TODO: lidt funky at konto nr er varchars i db, men long i POJO
+    /**
+     * Finds the events a returned payout could come from: same amount, and paid out on the booking date
+     * or up to 2 days before
+     */
+    public List<PayoutMatch> findPayoutMatches(BigDecimal amount, LocalDate bookingDate){
+                return jdbc.sql("""
+            SELECT e.organizer_id, e.id AS event_id,
+                    b.accprefix AS acc_prefix, b.accmain AS acc_main
+            FROM event e
+            JOIN bank_account b ON b.id = e.bank_account_id
+            WHERE e.amount = :amount
+                AND e.payout_date BETWEEN :fromDate and :toDate
+            """)
+            .param("amount", amount)
+            .param("fromDate", bookingDate.minusDays(2))
+            .param("toDate", bookingDate)
+            .query(PayoutMatch.class)
+            .list();
     }
+    
 }

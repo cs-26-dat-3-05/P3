@@ -21,6 +21,9 @@ export const formatTime = (iso: string) =>
     minute: "2-digit",
   }).format(new Date(iso));
 
+/** RP-42, or — if the organizer is unknown */
+export const formatOrganizerId = (id: string | null) => (id ? `RP-${id}` : "—");
+
 /** DKK 48.520,00 */
 export const formatAmount = (amount: number) =>
   `DKK ${new Intl.NumberFormat("da-DK", {

@@ -2,12 +2,15 @@ package com.place2book.internal.model;
 
 import java.time.LocalDateTime;
 
+/**
+ * An entry in the status history of a case
+ */
 public class CaseLog {
 
     private Long id;
     private Long caseId;
     private CaseStatus status;
-    private String performedBy; // null if unknown
+    private String performedBy; // user name or "system", null if unknown
     private LocalDateTime createdAt;
 
     public CaseLog(Long id, Long caseId, CaseStatus status, String performedBy, LocalDateTime createdAt) {

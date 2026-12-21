@@ -10,12 +10,15 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
- * This is the internal Place2Book database.
- * We don't need a DataSource for the backend DB, because Spring automatically creates this one
- * Inject with @Qualifier("place2book")
+ * Connection to the Place2Book mock database 
+ * Inject with {@code @Qualifier("place2book")}
+ * Spring creates the connection to our own database automatically
  */
 @Configuration(proxyBeanMethods = false)
 public class Place2BookDataSourceConfig {
+    /**
+     * Reads settings from {@code place2book.datasource} in application.yml
+     */
     @Qualifier("place2book")
     @Bean(defaultCandidate = false)
     @ConfigurationProperties("place2book.datasource")
@@ -23,10 +26,9 @@ public class Place2BookDataSourceConfig {
         return DataSourceBuilder.create().build();
     }
     
-    
     /**
-      The JdbcClient bean which has the place2book config
-    */   
+     * Client for running SQL against the mock database, since we dont use Spring Data JPA
+     */
     @Bean(defaultCandidate = false)
     @Qualifier("place2book")
     JdbcClient place2bookJdbcClient(@Qualifier("place2book") DataSource dataSource) {

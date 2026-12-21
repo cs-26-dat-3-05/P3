@@ -3,19 +3,21 @@ package com.place2book.internal.model;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * A returned payout that has to be paid out again
+ */
 public class Case {
-
     private Long id;
     private CaseStatus status;
     private String organizerId;
     private String organizerName;
-    private Long transactionId; // the rejected payout from the bank statement
+    private Long transactionId; // the returned payout from the bank statement
     private String eventId;
-    private String rejectedRegistrationNumber; // Reg nr. the payout was rejected from
-    private String rejectedAccountNumber; // Konto nr. the payout was rejected from
+    private String rejectedRegistrationNumber; // the account the payout was rejected from
+    private String rejectedAccountNumber;
     private BigDecimal amount;
     private LocalDateTime createdAt;
-    private boolean requiresAction;
+    private boolean requiresAction; // true if the organizer couldn't be identified
 
     public Case(Long id, CaseStatus status, String organizerId, String organizerName, Long transactionId,
             String eventId,

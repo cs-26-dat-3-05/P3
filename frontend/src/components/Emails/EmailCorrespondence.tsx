@@ -99,10 +99,9 @@ const Badge = styled.span`
   background: rgba(255, 255, 255, 0.18);
   color: var(--secondary-color);
 `;
-function EmailCorrespondence(props: { theEmails: emailsObject }) {
-  // props are just preliminary defined untill we establish connection between frontend and mailserver //
-  // Also the types of objects are also suggesting //
 
+/** The mails sent and received on a case */
+function EmailCorrespondence(props: { theEmails: emailsObject }) {
   return (
     <Correspondence>
       <HeaderContainer>
@@ -165,6 +164,7 @@ function EmailCorrespondence(props: { theEmails: emailsObject }) {
 
 export default EmailCorrespondence;
 
+/** A mail with the texts shown on the page */
 export type email = {
   mailType: string;
   mailStatus: string;

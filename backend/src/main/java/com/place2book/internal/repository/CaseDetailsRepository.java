@@ -7,6 +7,9 @@ import com.place2book.internal.model.CaseDetails;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+/**
+ * Reads and saves the corrected details of a case
+ */
 @Repository
 public class CaseDetailsRepository {
     private static final String COLUMNS = "case_id, correct_registration_number, correct_account_number, contact, email, phone";
@@ -24,6 +27,9 @@ public class CaseDetailsRepository {
                 .optional();
     }
 
+    /**
+     * Saves the details, or updates them if the case already has some
+     */
     public CaseDetails upsert(CaseDetails details) {
         return jdbc.sql("""
                 INSERT INTO case_details (case_id, correct_registration_number, correct_account_number,

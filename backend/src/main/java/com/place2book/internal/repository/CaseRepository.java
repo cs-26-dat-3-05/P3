@@ -11,6 +11,9 @@ import com.place2book.internal.model.CaseStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+/**
+ * Reads and saves cases
+ */
 @Repository
 public class CaseRepository {
     // Case columns + organizer name. c = cases, o = organizers
@@ -29,6 +32,9 @@ public class CaseRepository {
         this.jdbc = jdbc;
     }
 
+    /**
+     * Finds cases - newest first
+     */
     public List<Case> findAll(CaseStatus status, String organizerId) {
         StringBuilder sql = new StringBuilder(SELECT_WITH_ORGANIZER + " WHERE 1 = 1");
         Map<String, Object> params = new HashMap<>();
@@ -57,14 +63,15 @@ public class CaseRepository {
     }
 
     /**
-     * Inserts the case and returns it with id, createdAt and organizerName set.
+     * Inserts the case and returns it with id, createdAt and organizerName set
      */
     public Case insert(Case newCase) {
         long id = jdbc.sql("""
-                INSERT INTO cases (organizer_id, transaction_id, status, event_id,
-                                   rejected_registration_number, rejected_account_number, amount)
-                VALUES (:organizerId, :transactionId, :status, :eventId,
-                        :rejectedRegistrationNumber, :rejectedAccountNumber, :amount)
+            INSERT INTO cases (organizer_id, transaction_id, status, event_id,
+                    rejected_registration_number, rejected_account_number, amount, requires_action)
+            VALUES (:organizerId, :transactionId, :status, :eventId,
+                :rejectedRegistrationNumber, :rejectedAccountNumber, :amount, :requiresAction)
+
                 RETURNING id
                 """)
                 .param("organizerId", newCase.getOrganizerId())
@@ -74,6 +81,7 @@ public class CaseRepository {
                 .param("rejectedRegistrationNumber", newCase.getRejectedRegistrationNumber())
                 .param("rejectedAccountNumber", newCase.getRejectedAccountNumber())
                 .param("amount", newCase.getAmount())
+                .param("requiresAction", newCase.getRequiresAction())
                 .query(Long.class)
                 .single();
 

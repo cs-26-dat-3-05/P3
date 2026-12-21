@@ -1,5 +1,6 @@
 import { api } from "./client";
 
+/** An internal note on a case */
 export interface Note {
   id: number;
   caseId: number;

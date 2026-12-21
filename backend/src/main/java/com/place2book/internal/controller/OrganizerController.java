@@ -27,13 +27,6 @@ public class OrganizerController {
         this.organizerService = organizerService;
     }
 
-    /**
-     * Returns an organizer with their bank accounts and events.
-     * <p>
-     *
-     * @param id the organizer's id in Place2Book
-     * @return the organizer as an {@link OrganizerDto}
-     */
     @GetMapping("/{id}")
     @Operation(summary = "Get organizer by id", description = "Returns the organizer's contact information, bank accounts and events from Place2Book.")
     @ApiResponse(responseCode = "200", description = "Organizer found")

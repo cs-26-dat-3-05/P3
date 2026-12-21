@@ -1,16 +1,12 @@
-# Default configuration, used as is in production (the prod profile). Every
-# value can be overridden with an environment variable (e.g.
-# SPRING_DATASOURCE_URL), which is how Docker Compose and a later production
-# setup configure the backend.
-
 spring:
   application:
     name: p3-project
   mvc:
     problemdetails:
       enabled: true
+
   profiles:
-    default: prod
+    active: dev
   cloud:
     azure:
       active-directory:
@@ -21,6 +17,11 @@ spring:
         credential:
           client-id: ${AZURE_CLIENT_ID}
           client-secret: ${AZURE_CLIENT_SECRET}
+
+  http:
+    clients:
+      connect-timeout: 5s
+      read-timeout: 60s
 
   # The system's own database
   datasource:
@@ -36,6 +37,11 @@ spring:
   mail:
     host: ${SPRING_MAIL_HOST:localhost}
     port: ${SPRING_MAIL_PORT:1025}
+    base-url: ${MAILHOG_API_BASE_URL:http://mailhog:8025}
+    properties:
+      "[mail.smtp.connectiontimeout]": 5000
+      "[mail.smtp.timeout]": 3000
+      "[mail.smtp.writetimeout]": 5000
 
 # Place2Book's internal database (read-only user)
 place2book:
@@ -46,14 +52,23 @@ place2book:
 
 # Danske Bank. In development this points at the bank's mock service.
 danske-bank:
-  # TODO: Copy the exact base URL from the Danske Bank Developer Portal
-  # (Account Transaction & Balance API -> View Specification -> Mock Service).
-  transactions-base-url: ${DANSKE_BANK_TRANSACTIONS_BASE_URL:https://mock-api.danskebank.com/mock/sandbox/1.6.0/account-transaction-and-balance-api/v1/account-transaction-service}
+  transactions-base-url: ${DANSKE_BANK_TRANSACTIONS_BASE_URL:https://mock-api.danskebank.com/mock/sandbox/1.6.1/account-transaction-balance-api/v1/account-transaction-service}
+  account-id: ${DANSKE_BANK_ACCOUNT_ID:e03ef874-b6c5-5dbf-ac63-eae96984de22}
+  booking-date-from: "${DANSKE_BANK_BOOKING_DATE_FROM:2025-10-10}"
+  poll-interval: 900000 # 15 minutes
 
 app:
+  # Address of the frontend
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
   mail:
-    from: ${APP_MAIL_FROM:no-reply@place2book.dk}
+    from:
+      no-reply: ${APP_MAIL_NO_REPLY:no-reply@place2book.dk}
+      customer-service: ${APP_MAIL_CUSTOMER_SERVICE:kundeservice@place2book.dk}
     test-recipient: ${APP_MAIL_TEST_RECIPIENT:test@example.com}
+  job:
+    mail-interval: ${APP_MAIL_INTERVAL:1 day}
+    mail-retry-interval: ${APP_MAIL_RETRY_INTERVAL:1 hour}
+    cron: ${APP_CRON_JOB:*/10 * * * * *}
 
 management:
   endpoints:

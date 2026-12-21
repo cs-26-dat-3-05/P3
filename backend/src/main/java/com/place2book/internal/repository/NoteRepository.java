@@ -9,6 +9,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 
+/**
+ * Reads and saves the notes on cases
+ */
 @Repository
 public class NoteRepository {
     private static final String COLUMNS = "id, case_id, text, created_by, created_at";
@@ -20,7 +23,7 @@ public class NoteRepository {
     }
 
     /**
-     * Returns newest first
+     * Finds the notes on a case - newest first
      */
     public List<Note> findByCaseId(long caseId) {
         return jdbc.sql("SELECT " + COLUMNS + " FROM notes WHERE case_id = ? ORDER BY created_at DESC, id DESC")
@@ -37,6 +40,9 @@ public class NoteRepository {
     }
 
 
+    /**
+     * Inserts the note and returns it with id and createdAt set
+     */
     public Note insert(Note note) {
         return jdbc.sql("""
                 INSERT INTO notes (case_id, text, created_by)
@@ -50,6 +56,9 @@ public class NoteRepository {
     }
 
     
+    /**
+     * @return true if the note existed and was deleted
+     */
     public boolean deleteById(long id) {
         return jdbc.sql("DELETE FROM notes WHERE id = ?")
             .param(id)

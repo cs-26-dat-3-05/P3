@@ -1,5 +1,6 @@
 import { api } from "./client";
 
+/** A returned payout that has to be paid out again. Fields are null if the organizer is unknown */
 export interface Case {
   id: number;
   status:
@@ -8,17 +9,18 @@ export interface Case {
     | "BANK_DETAILS_REQUESTED"
     | "BANK_DETAILS_RECEIVED"
     | "RETRANSFERRED";
-  organizerId: string;
+  organizerId: string | null;
   organizerName: string | null;
   transactionId: number;
-  eventId: string;
-  rejectedRegistrationNumber: string;
-  rejectedAccountNumber: string;
+  eventId: string | null;
+  rejectedRegistrationNumber: string | null;
+  rejectedAccountNumber: string | null;
   amount: number;
   createdAt: string;
   requiresAction: boolean;
 }
 
+/** An entry in the status history of a case */
 export interface CaseHistoryEntry {
   id: number;
   caseId: number;
@@ -27,6 +29,7 @@ export interface CaseHistoryEntry {
   createdAt: string;
 }
 
+/** The corrected details of a case. Fields are null until they have been entered */
 export interface CaseDetails {
   caseId: number;
   correctRegistrationNumber: string | null;
@@ -36,6 +39,7 @@ export interface CaseDetails {
   phone: string | null;
 }
 
+/** Fields can be empty but not null */
 export interface UpdateCaseDetails {
   correctRegistrationNumber: string;
   correctAccountNumber: string;
@@ -44,9 +48,36 @@ export interface UpdateCaseDetails {
   phone: string;
 }
 
+/** Who made the change is set by the backend from the logged in user */
 export interface UpdateCaseStatus {
   status: Case["status"];
-  performedBy: string;
+}
+
+export type MailDirection = "OUTGOING" | "INCOMING";
+/** RECEIVED is used for incoming mails */
+export type MailStatus = "FAIL" | "SUCCESS" | "RECEIVED";
+
+/** A mail sent or received on a case */
+export interface CaseMailEntry {
+  id: number;
+  caseId: number;
+  messageId: string;
+  inReplyTo: string | null;
+  sender: string;
+  direction: MailDirection;
+  subject: string;
+  body: string;
+  recipient: string;
+  createdAt: string;
+  sentAt: string | null;
+  mailStatus: MailStatus;
+  mailHogId: string | null;
+}
+
+export interface SendMailRequest {
+  to: string;
+  subject: string;
+  body: string;
 }
 
 export const casesApi = {
@@ -65,4 +96,9 @@ export const casesApi = {
   /** PATCH /api/cases/{id}/status */
   updateStatus: (id: number, body: UpdateCaseStatus) =>
     api.patch<Case>(`/cases/${id}/status`, body),
+  /** GET /api/cases/{id}/mails */
+  getMails: (id: number) => api.get<CaseMailEntry[]>(`/cases/${id}/mails`),
+  /** POST /api/cases/{id}/mails */
+  sendMail: (id: number, mail: SendMailRequest) =>
+    api.post<CaseMailEntry>(`/cases/${id}/mails`, mail),
 };

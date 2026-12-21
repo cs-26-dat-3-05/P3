@@ -19,8 +19,15 @@ import { useNotes } from "../../hooks/useNotes";
 import { caseHistoryQuery } from "../../hooks/useCaseHistory";
 import { useNavigate } from "react-router";
 import { STATUS_MAP } from "../../constants/caseStatus";
-import { formatAmount, formatDateMonth } from "../../utils/format";
+import {
+  formatAmount,
+  formatDateMonth,
+  formatOrganizerId,
+} from "../../utils/format";
 
+const UNKNOWN_ORGANIZER = "Ukendt arrangør";
+
+/** The newest internal note on a case */
 function LatestNoteCell({ caseId }: { caseId: number }) {
   const { notes, loading } = useNotes(caseId);
 
@@ -31,6 +38,7 @@ function LatestNoteCell({ caseId }: { caseId: number }) {
   return <>{latest.text}</>;
 }
 
+/** The table of all cases with search and filters */
 export default function Sagsoversigt() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("alle");
@@ -41,12 +49,12 @@ export default function Sagsoversigt() {
 
   const { cases, loading, error } = useCases();
 
-  // fetches history from cases
+  // the history is used to find the owner of each case
   const historyResults = useQueries({
     queries: cases.map((c) => caseHistoryQuery(c.id)),
   });
 
-  // set owner to last perfomedBy entry from case history
+  // the owner is whoever made the latest status change
   const ownerByCase = new Map<number, string>();
   cases.forEach((c, i) => {
     const history = historyResults[i]?.data ?? [];
@@ -62,7 +70,7 @@ export default function Sagsoversigt() {
   const visibleCases = cases.filter((item) => {
     const step = STATUS_MAP[item.status]?.step;
     const searchableText =
-      `${item.id} RP-${item.organizerId} ${item.organizerName}`.toLowerCase();
+      `${item.id} ${formatOrganizerId(item.organizerId)} ${item.organizerName ?? UNKNOWN_ORGANIZER}`.toLowerCase();
     const matchesStatus =
       status === "alle" ||
       (status === "kraever_handling"
@@ -168,8 +176,8 @@ export default function Sagsoversigt() {
               >
                 <td>
                   <CaseName>
-                    <b>RP-{item.organizerId}</b>
-                    <span>{item.organizerName}</span>
+                    <b>{formatOrganizerId(item.organizerId)}</b>
+                    <span>{item.organizerName ?? UNKNOWN_ORGANIZER}</span>
                   </CaseName>
                 </td>
                 <td>{formatAmount(item.amount)}</td>

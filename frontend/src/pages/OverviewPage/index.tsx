@@ -1,49 +1,26 @@
-import { Navigate, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import KpiCards from "../../components/KpiCard";
 import Sagsoversigt from "../../components/Sagsoversigt/index";
 import { Heading } from "./style";
 import { useAuth } from "../../AuthContextProvider";
+import { authApi } from "../../api/auth";
 
+/** The dashboard with key figures and all cases */
 export function OverviewPage() {
   const navigate = useNavigate();
 
   const authObject = useAuth();
   const AuthSetter = authObject?.setisAuthenticated;
 
-
-    async function LogOutHandler(){
-      try{
-      // fetch csrf token, it will ne necessary to avoid a csrf error since the logout will require an POST request //
-      const csrfResponseJSON = await fetch("http://localhost:8080/csrf", {
-        method: "GET",
-        credentials: "include"
-      });
-      const csrfResponse = await csrfResponseJSON.text()
-      console.log(csrfResponse);
-    
-      const LogOutRequest = await fetch("http://localhost:8080/logout", {
-        method: "POST",
-        credentials: "include",
-        headers: {"X-CSRF-TOKEN": csrfResponse}
-      })
-      console.log("Logout status:", LogOutRequest.status);
-        if(LogOutRequest.ok){
-          if(AuthSetter){
-            AuthSetter(false);
-          }
-          navigate("/");
-      }
-      else{
-        console.log("Log out failed");
-      }
+  async function LogOutHandler() {
+    try {
+      await authApi.logout();
+      AuthSetter?.(false);
+      navigate("/");
+    } catch (e) {
+      console.log(e);
     }
-    catch(e){
-    console.log(e);
-    } 
-  }  
-
-  
-
+  }
 
   return (
     <>

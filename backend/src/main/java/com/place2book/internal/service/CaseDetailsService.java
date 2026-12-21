@@ -9,6 +9,9 @@ import com.place2book.internal.repository.CaseRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Reads and updates the corrected details of a case
+ */
 @Service
 public class CaseDetailsService {
     private final CaseDetailsRepository detailsRepository;
@@ -19,6 +22,11 @@ public class CaseDetailsService {
         this.caseRepository = caseRepository;
     }
 
+    /**
+     * Returns the details of a case, or empty details if none are saved yet
+     *
+     * @throws NotFoundException if the case does not exist
+     */
     public CaseDetails findByCaseId(long caseId) {
         requireCase(caseId);
         return detailsRepository.findByCaseId(caseId).orElseGet(() -> {
@@ -28,6 +36,11 @@ public class CaseDetailsService {
         });
     }
 
+    /**
+     * Saves the details of a case, without spaces before and after the values
+     *
+     * @throws NotFoundException if the case does not exist
+     */
     @Transactional
     public CaseDetails update(long caseId, UpdateCaseDetailsRequest request) {
         requireCase(caseId);
@@ -42,6 +55,9 @@ public class CaseDetailsService {
         return detailsRepository.upsert(details);
     }
 
+    /**
+     * @throws NotFoundException if the case does not exist
+     */
     private void requireCase(long caseId) {
         if (caseRepository.findById(caseId).isEmpty()) {
             throw new NotFoundException("Case with id " + caseId + " not found");

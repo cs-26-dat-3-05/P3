@@ -1,6 +1,15 @@
-# Development profile: also loads the seed data in db/seed, so the
-# hello-world check (and later the demo cases) have data to show.
-# Seed data is never loaded outside this profile.
 spring:
+  cloud:
+    azure:
+      active-directory:
+        enabled: false # No SSO in development
   flyway:
     locations: classpath:db/migration,classpath:db/seed
+
+danske-bank:
+  mock-file: danske-mock.json
+  poll-interval: 20000 # 20 seconds
+
+logging:
+  level:
+    com.place2book: DEBUG

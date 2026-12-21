@@ -23,19 +23,20 @@ type Props = { caseData: Case; details: CaseDetails | null };
 const EMPTY = "—";
 const LOADING = "…";
 
+/** The text shown when no correct account has been entered */
 function getCorrectAccountText(caseData: Case): string {
   const step = STATUS_MAP[caseData.status].step;
   if (step < STATUS_MAP.BANK_DETAILS_RECEIVED.step) return "IKKE INDTASTET";
-  // todo: show correct acc details when it's added to backend
   return EMPTY;
 }
 
+/** The text shown until the payment date is available */
 function getPaymentDateText(caseData: Case): string {
   const step = STATUS_MAP[caseData.status].step;
   if (step < STATUS_MAP.BANK_DETAILS_RECEIVED.step)
     return "AFVENTER KONTONUMMER";
   if (step < STATUS_MAP.RETRANSFERRED.step) return "AFVENTER UDBETALING";
-  // todo: show payment date when it's added to backend
+  // TODO: Show the payment date when the backend returns it
   return EMPTY;
 }
 
@@ -62,9 +63,9 @@ function buildCards(
         {
           label: "ARRANGØR-ID",
           id: "organizerId",
-          value: caseData.organizerId,
+          value: caseData.organizerId ?? EMPTY,
         },
-        { label: "EVENT-ID", id: "eventId", value: caseData.eventId },
+        { label: "EVENT-ID", id: "eventId", value: caseData.eventId ?? EMPTY },
       ],
     },
     {
@@ -76,7 +77,9 @@ function buildCards(
         {
           label: "FORKERT KONTONUMMER",
           id: "rejectedAccount",
-          value: `${caseData.rejectedRegistrationNumber} / ${caseData.rejectedAccountNumber}`,
+          value: caseData.rejectedAccountNumber
+            ? `${caseData.rejectedRegistrationNumber} / ${caseData.rejectedAccountNumber}`
+            : EMPTY,
         },
         {
           label: "KORREKT KONTONUMMER",
@@ -120,11 +123,11 @@ function buildCards(
 
 export default function CaseCards({ caseData, details }: Props) {
   const { organizer, loading: organizerLoading } = useOrganizer(
-    Number(caseData.organizerId),
+    caseData.organizerId,
   );
   const cards = buildCards(caseData, details, organizer, organizerLoading);
 
-  const columns = cards.map((card) => `minmax(0, ${card.span}fr)`).join(" "); // => `minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr)`
+  const columns = cards.map((card) => `minmax(0, ${card.span}fr)`).join(" "); // e.g. minmax(0, 1fr) minmax(0, 2fr)
 
   return (
     <Container $columns={columns}>

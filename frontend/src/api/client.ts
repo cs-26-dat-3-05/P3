@@ -1,11 +1,15 @@
 /**
- * Don't call fetch directly in components. Instead, create one file in src/api/
- * per backend entity (e.g. organizer.ts) with its types and API calls.
- * Paths are relative to BASE_URL, e.g. api.get<Organizer>("/organizers/1").
+ * Shared client for calling the backend
+ * Types must match the JSON from the backend
  */
 
 const BASE_URL = "/api";
 
+/** Address of the backend for calls outside /api, e.g. login. Set with VITE_BACKEND_URL */
+export const BACKEND_URL: string =
+  import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8080";
+
+/** Thrown when the backend returns an error, with its error message if there is one */
 export class ApiError extends Error {
   status: number;
   body?: unknown;
@@ -17,12 +21,21 @@ export class ApiError extends Error {
   }
 }
 
-/** Sends a JSON request and returns the parsed response as T. */
+/** Gets the token the backend requires on requests that change data */
+export async function getCsrfToken(): Promise<string> {
+  const res = await fetch(`${BACKEND_URL}/csrf`, { credentials: "include" });
+  if (!res.ok) throw new ApiError(res.status, "Could not get CSRF token");
+  return res.text();
+}
+
+/** Sends a JSON request and returns the parsed response as T */
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(`${BASE_URL}${path}`, {
-    ...options,
-    headers: { "Content-Type": "application/json", ...options.headers },
-  });
+  const headers = new Headers(options.headers);
+  headers.set("Content-Type", "application/json");
+  // only GET requests are sent without a method
+  if (options.method) headers.set("X-CSRF-TOKEN", await getCsrfToken());
+
+  const res = await fetch(`${BASE_URL}${path}`, { ...options, headers });
 
   if (!res.ok) {
     const body = await res.json().catch(() => undefined);
@@ -32,7 +45,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return res.status === 204 ? (undefined as T) : res.json();
 }
 
-/** T = expected response type. `data` is serialized to JSON. */
+/** T is the type of the response. Paths are relative to /api, e.g. api.get<Organizer>("/organizers/1") */
 export const api = {
   get: <T>(path: string) => request<T>(path),
   post: <T>(path: string, data: unknown) =>

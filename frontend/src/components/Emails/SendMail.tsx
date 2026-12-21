@@ -1,4 +1,7 @@
+import { useState } from "react";
+import type { FormEvent } from "react";
 import styled from "styled-components";
+import { useSendMail } from "../../hooks/useMails";
 
 const EmailSendBox = styled.div.attrs({ className: "box" })`
   border: var(--border);
@@ -42,6 +45,11 @@ const EmailSendBox = styled.div.attrs({ className: "box" })`
     box-shadow: var(--shadow-sm);
     cursor: pointer;
   }
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
 `;
 
 const HeaderContainer = styled.div`
@@ -69,62 +77,103 @@ const MailLabel = styled.label`
   margin-bottom: 10px;
   font-size: 12px;
 `;
+
 const ButtonContainer = styled.div`
   padding: 16px 20px;
 `;
-function EmailBox() {
-  function SendMessageHandler(e: any) {
-    // Can't find what the name of the type of object is ??? //
+
+const ErrorText = styled.p`
+  color: var(--error-color, #c0392b);
+  margin: 0 20px;
+  font-size: 12px;
+`;
+
+interface EmailBoxProps {
+  caseId: number;
+}
+
+/** Form for sending a mail on a case */
+function EmailBox({ caseId }: EmailBoxProps) {
+  const [to, setTo] = useState("");
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+
+  const sendMail = useSendMail(caseId);
+
+  // the backend also saves mails that couldn't be sent
+  const savedButNotSent = sendMail.data?.mailStatus === "FAIL";
+
+  function sendMessageHandler(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    const modtagerInput =
-      document.querySelector<HTMLInputElement>("#modtagerInput")?.value;
-    const emneInput =
-      document.querySelector<HTMLInputElement>("#emneInput")?.value;
-    const beskedInput =
-      document.querySelector<HTMLTextAreaElement>("#beskedInput")?.value;
-
-    console.log(modtagerInput);
-    console.log(emneInput);
-    console.log(beskedInput);
-
-    // define for later when we have integrated frontend with backend //
+    sendMail.mutate(
+      { to, subject, body },
+      {
+        onSuccess: (mail) => {
+          if (mail.mailStatus !== "FAIL") {
+            setTo("");
+            setSubject("");
+            setBody("");
+          }
+        },
+      },
+    );
   }
 
   return (
-    <>
-      <EmailSendBox className="EmailMessage">
-        <HeaderContainer>
-          <HeaderTitle>Send Email</HeaderTitle>
-        </HeaderContainer>
-        <form onSubmit={SendMessageHandler}>
-          <MailLabel>
-            MODTAGER
-            <input type="text" id="modtagerInput" minLength={1} required />
-          </MailLabel>
-          <br></br>
-          <MailLabel>
-            EMNE
-            <input type="text" id="emneInput" minLength={1} required />
-          </MailLabel>
-          <br></br>
-          <MailLabel>
-            BESKED
-            <textarea
-              rows={25}
-              cols={45}
-              id="beskedInput"
-              minLength={1}
-              required
-            ></textarea>
-          </MailLabel>
+    <EmailSendBox className="EmailMessage">
+      <HeaderContainer>
+        <HeaderTitle>Send Email</HeaderTitle>
+      </HeaderContainer>
+      <form onSubmit={sendMessageHandler}>
+        <MailLabel>
+          MODTAGER
+          <input
+            type="email"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+            maxLength={254}
+            required
+          />
+        </MailLabel>
+        <br />
+        <MailLabel>
+          EMNE
+          <input
+            type="text"
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            maxLength={254}
+            required
+          />
+        </MailLabel>
+        <br />
+        <MailLabel>
+          BESKED
+          <textarea
+            rows={25}
+            cols={45}
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            maxLength={10000}
+            required
+          ></textarea>
+        </MailLabel>
 
-          <ButtonContainer>
-            <button type="submit">SEND EMAIL</button>
-          </ButtonContainer>
-        </form>
-      </EmailSendBox>
-    </>
+        {sendMail.isError && (
+          <ErrorText>Mailen kunne ikke sendes. Prøv igen.</ErrorText>
+        )}
+        {savedButNotSent && (
+          <ErrorText>Mailen blev gemt, men kunne ikke sendes.</ErrorText>
+        )}
+
+        <ButtonContainer>
+          <button type="submit" disabled={sendMail.isPending}>
+            {sendMail.isPending ? "SENDER..." : "SEND EMAIL"}
+          </button>
+        </ButtonContainer>
+      </form>
+    </EmailSendBox>
   );
 }
 
